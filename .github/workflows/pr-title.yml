@@ -1,0 +1,26 @@
+name: PR title
+
+# Squash merges use the PR title as the commit header, so the title is what
+# lands on main. This checks it with the same script as the local hook.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      # The title goes through env, never ${{ }} inside run: a title is
+      # untrusted input and would otherwise be spliced into the shell.
+      - name: Check title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/check-commit-msg.sh "$TITLE"

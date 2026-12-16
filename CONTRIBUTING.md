@@ -1,0 +1,62 @@
+# Contributing
+
+## Commits
+
+Every commit header and every PR title follows [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+<type>[(scope)][!]: <description>
+
+[body]
+
+[footers]
+```
+
+**Types**
+
+| Type | Use for |
+| --- | --- |
+| `feat` | A capability the user or a module's API gains |
+| `fix` | A bug fix |
+| `perf` | Faster, smaller or less memory with no behaviour change |
+| `refactor` | Restructuring with no behaviour change |
+| `test` | Tests or eval cases only |
+| `docs` | Docs, ADRs, CLAUDE.md, comments |
+| `build` | Package.swift, Xcode project, dependencies, scripts |
+| `ci` | Workflows and CI config |
+| `chore` | Anything else that ships no code, such as .gitignore or tooling config |
+| `revert` | Reverting an earlier commit; the body names its hash |
+| `style` | Formatting only |
+
+**Scope** is optional and names one module in lower-case kebab case: `domain`, `inference`, `storage`, `model-delivery`, `network-egress`, `design-system`, `eval-suite`, `labs`, `chat`, `library`, `models`, `settings`, `app`. Use `adr` for decision records and `deps` for dependency bumps. If a change spans several modules, leave the scope out rather than list them.
+
+**Description:** imperative mood ("add", not "added"), lower-case first word unless it is a name such as LedgerKit, no full stop. The whole header stays within 72 characters.
+
+**Body:** explain why the change was made, and what it was before if that isn't obvious. Wrap at 72 characters.
+
+**Breaking changes:** put `!` before the colon and add a `BREAKING CHANGE:` footer saying what breaks and how to migrate. In this app that covers changes to the on-disk event format, the key hierarchy, the export format and a module's public API.
+
+**Footers** use git trailer format: `Refs: D-26`, `Closes: #12`, `Co-Authored-By: Name <email>`.
+
+```
+feat(storage)!: encrypt event payloads per conversation
+
+Payloads were plaintext under file protection only. Each conversation
+now has its own CryptoKit key, so deleting the key shreds its events.
+
+BREAKING CHANGE: stores from before this change are not readable; the
+migration re-encrypts them on first launch.
+Refs: D-26, ADR-003
+```
+
+**Enforcement:** `scripts/check-commit-msg.sh` is the only definition of these rules.
+
+- Locally: run `git config core.hooksPath .githooks` once per clone to turn on the `commit-msg` hook.
+- On GitHub: the `PR title` workflow checks every PR title.
+
+## Pull requests
+
+- One purpose per PR. A refactor needed for a feature goes in its own PR, first.
+- Merge by **squash** only. The PR title becomes the commit header on `main`, so it is held to the commit rules. Commits on the branch can be messy.
+- Fill in [the template](.github/pull_request_template.md). The Privacy section is never deleted.
+- Review your own diff before asking for review.

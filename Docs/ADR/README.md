@@ -1,0 +1,22 @@
+# Architecture decision records
+
+One file per decision that has real alternatives and lasting consequences. Every ADR cites its D-id in [DECISIONS.md](../DECISIONS.md); smaller decisions live only there.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [001](001-inference-abstraction.md) | Inference through Foundation Models `LanguageModel` | Accepted (D-11) |
+| [002](002-state-model.md) | Event sourcing through LedgerKit | Proposed |
+| [003](003-persistence.md) | CryptoKit payload encryption in LedgerKit's store | Accepted (D-26) |
+| [004](004-deletion.md) | Deletion by crypto-shredding | Accepted (D-8) |
+| [005](005-ui-architecture.md) | The Composable Architecture | Accepted (D-17) |
+| [006](006-model-delivery.md) | Model delivery through Background Assets | Accepted (D-21), gated by the M1 spike |
+| [007](007-output-rendering.md) | Native Markdown rendering with no remote loads | Proposed |
+| [008](008-telemetry.md) | No telemetry | Accepted (D-9) |
+| [009](009-minimum-os.md) | Minimum OS iOS 27 | Accepted (D-10, D-16) |
+
+## Writing one
+
+- Copy [TEMPLATE.md](TEMPLATE.md) to `NNN-short-title.md`, using the next number. Numbers are never reused.
+- Status is **Proposed**, **Accepted**, or **Superseded by ADR-NNN**. Don't edit an Accepted ADR's decision; write a new one that supersedes it and update both headers.
+- Keep it to a page. State the credence, the alternative you rejected and why, and what would make you revisit it.
+- An ADR lands in the same PR as the D-id row and, where there is one, the code.

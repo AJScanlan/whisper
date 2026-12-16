@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# The every-change gate: format lint, then build and test the whole graph.
+# CI runs this file unchanged, so a green local run predicts a green CI run.
+#
+# Uses xcrun and xcodebuild only, never a bare `swift`: a toolchain manager
+# such as swiftly can put an older compiler first on PATH. CI pins Xcode
+# through DEVELOPER_DIR (D-32).
+#
+# Env: CI_DESTINATION overrides the simulator destination.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+destination=${CI_DESTINATION:-"platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0"}
+
+xcodebuild -version
+
+echo "--- swift-format lint"
+xcrun swift-format lint --strict --recursive --parallel Package.swift Sources Tests WhisperApp
+
+echo "--- module dependency rule"
+# xcodebuild puts every module in one products folder, so an import that
+# Package.swift doesn't declare (ChatFeature importing Storage) still builds
+# there. SwiftPM's import check fails on it (NFR-8).
+xcrun swift build \
+    --triple arm64-apple-ios27.0-simulator \
+    --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+    --explicit-target-dependency-import-check error \
+    --scratch-path .build/spm
+
+echo "--- app imports"
+# WhisperApp is an Xcode target, so the SwiftPM check above can't see it, and
+# xcodebuild links anything a product pulls in transitively. ARCHITECTURE.md
+# allows the app Feature modules only; widen this list when it starts wiring
+# Storage and the live witnesses.
+allowed_app_imports="SwiftUI ChatFeature LibraryFeature ModelsFeature SettingsFeature"
+forbidden=0
+while IFS=: read -r file line module; do
+    case " $allowed_app_imports " in
+        *" $module "*) ;;
+        *) echo "error: $file:$line imports $module; WhisperApp may import only: $allowed_app_imports" >&2
+           forbidden=1 ;;
+    esac
+done < <(grep -rnE '^[[:space:]]*(@[A-Za-z]+[[:space:]]+)*import[[:space:]]' --include='*.swift' WhisperApp |
+    sed -E 's/^([^:]+):([0-9]+):[[:space:]]*(@[A-Za-z]+[[:space:]]+)*import[[:space:]]+((typealias|struct|class|enum|protocol|let|var|func)[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*).*/\1:\2:\6/')
+[ "$forbidden" -eq 0 ]
+
+echo "--- build and test"
+# The workspace, not the project: only a workspace member package exposes
+# its test targets to the app scheme. The scheme also builds Labs, which no
+# production module links.
+xcodebuild \
+    -workspace Whisper.xcworkspace \
+    -scheme Whisper \
+    -destination "$destination" \
+    -derivedDataPath .build/xcode \
+    -quiet \
+    CODE_SIGNING_ALLOWED=NO \
+    test

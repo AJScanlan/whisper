@@ -13,6 +13,7 @@ One file per decision that has real alternatives and lasting consequences. Every
 | [007](007-output-rendering.md) | Native Markdown rendering with no remote loads | Proposed |
 | [008](008-telemetry.md) | No telemetry | Accepted (D-9) |
 | [009](009-minimum-os.md) | Minimum OS iOS 27 | Accepted (D-10, D-16) |
+| [010](010-ci-and-compiler-settings.md) | Hosted CI and strict compiler settings | Accepted (D-32) |
 
 ## Writing one
 

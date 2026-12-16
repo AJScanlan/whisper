@@ -1,6 +1,6 @@
 # Docs
 
-The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.7, migrated from the original project doc on 16 December 2026.
+The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.8, migrated from the original project doc on 16 December 2026.
 
 | File | What it holds |
 | --- | --- |
@@ -11,7 +11,8 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Modules and dependency rules, event model, context strategy, testing, observability |
 | [THREAT-MODEL.md](THREAT-MODEL.md) | Assets, adversaries (A), threats and mitigations (T), residual risks |
 | [PROCESS.md](PROCESS.md) | How work moves: slices, gates, repo layout, tooling (proposed) |
-| [ADR/](ADR/README.md) | Architecture decision records 001–009 |
+| [specs/](specs/README.md) | Half-page slice specs, one per piece of work, by milestone |
+| [ADR/](ADR/README.md) | Architecture decision records 001–010 |
 | [LANDSCAPE.md](LANDSCAPE.md) | Apple's on-device stack, small models, prior art, sources |
 | [V2-EXPLORATION.md](V2-EXPLORATION.md) | What decentralisation means here; experiments E1–E3 |
 | [NAMING.md](NAMING.md) | Brand name research (Q14, still open) |
@@ -29,6 +30,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-16 | 0.8 | First code: the Swift 6 skeleton and hosted CI. Logged D-32 and ADR-010 (CI runner, Xcode pin, isolation defaults). Added the first slice spec, `m0/ci-green-skeleton`. |
 | 2026-12-16 | 0.7 | Migrated from the Claude Doc into `Docs/`: one file per tab, the Charter split into CHARTER, ROADMAP and DECISIONS, ADRs 001–009 drafted from the Architecture table, diagrams redrawn in Mermaid. Logged D-29 (repo private first), D-30 (codename Whisper) and D-31 (repo is the source of truth). |
 | 2026-12-16 | 0.6 | Roadmap drafted: M0–M5 with gates, cut list and post-beta spikes. LedgerKit 0.1.0 reviewed; M0 absorbs LedgerKit 0.2 and the beta moves to 13 June 2027 (D-27). Proposed D-26, CryptoKit payload encryption instead of SQLCipher. |
 | 2026-12-16 | 0.5 | Closed Q7–Q13 and the timing half of Q14; decided D-7, D-8, D-9 and D-11; logged D-20 to D-25. Changed answers: one shipped open model (Q7), text-only commitment (Q9), D-9 reworded to allow vetted dependencies, D-8 deletion now covers derived data. Architecture, Requirements and Threat model updated to match. |

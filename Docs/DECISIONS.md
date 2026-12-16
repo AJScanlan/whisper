@@ -27,10 +27,11 @@ Ranked by how much the answer changes the plan. Each carries a working assumptio
 
 ## Decision log
 
-Newest first. Status is Proposed or Decided. IDs are never reused: a decision changes only through a new row that supersedes it, and the old row says so. The next ID is D-32; the next question is Q17.
+Newest first. Status is Proposed or Decided. IDs are never reused: a decision changes only through a new row that supersedes it, and the old row says so. The next ID is D-33; the next question is Q17.
 
 | ID | Date | Decision | Status | Rationale |
 | --- | --- | --- | --- | --- |
+| D-32 | 2026-12-16 | CI runs `scripts/ci.sh` on GitHub's hosted `xcode-27` runner, pinned to Xcode 27.0, on every PR and push to `main`. Every target compiles in Swift 6 mode with warnings as errors and `NonisolatedNonsendingByDefault` and `InferIsolatedConformances` on; Features, DesignSystem and the app default to `MainActor` isolation, every other module stays nonisolated | Decided | ADR-010. Alexander chose hosted over a self-hosted Mac. The pin keeps local and CI compilers identical; the isolation split keeps engine work off the main actor by default. Cost: macOS minutes count 10x while the repo is private. Credence 75% |
 | D-31 | 2026-12-16 | `Docs/` in this repo is the single source of truth for the charter, requirements, architecture, threat model, process, roadmap and decisions. The Claude Doc is frozen at v0.6 with a pointer here | Decided | Supersedes D-6. Agents and CI read the repo, so a decision and the code that implements it can land in one PR. Two live copies would drift |
 | D-30 | 2026-12-16 | Codename Whisper for the repo (AJScanlan/whisper), bundle ID, app group, keychain group and Swift packages | Decided | Alexander’s call. Supersedes D-28 and the neutral-codename part of D-25. Accepts the name collision on the repo once public; the brand (Q14) stays open. The bundle ID locks at the first App Store Connect upload but users never see it |
 | D-29 | 2026-12-16 | AJScanlan/whisper is created private. It goes public, still Apache-2.0, after a review of the migrated docs, targeted by the M0 gate | Decided | Amends D-13. The first commits hold the threat model and open questions; making a repo public can’t be undone, but going public later is one switch. Alexander created it 2026-12-16 |

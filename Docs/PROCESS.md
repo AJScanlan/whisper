@@ -61,6 +61,7 @@ Whisper is a thin Xcode app plus one local Swift package with a target per modul
 
 ```
 whisper/
+├─ Whisper.xcworkspace        # the package folder plus the project, so the app scheme can run package tests (D-32)
 ├─ Whisper.xcodeproj          # WhisperApp target only: entitlements, Info.plist, PrivacyInfo, assets
 ├─ WhisperApp/                # @main, scenes, composition root
 ├─ Package.swift              # every module below is a target here
@@ -89,6 +90,7 @@ whisper/
 
 | Choice | Recommendation | Credence | Why |
 | --- | --- | --- | --- |
+| CI runner | GitHub-hosted `xcode-27`, pinned to the local Xcode; evals stay on a self-hosted Mac from M1 (D-32) | 75% | No machine to secure before the repo goes public. Hosted runners can't run the on-device model, so they get only the every-change gates. |
 | Project generation | Plain SPM and Xcode, no Tuist | 75% | Tuist pays off at team scale and high module counts. Here it is one more tool for agents to get wrong. |
 | TCA version | Latest 1.x with `ComposableArchitecture2Deprecations` on | 80% | 2.0 is a paid beta with no release date. The trait keeps the eventual migration mechanical. |
 | Specs | Half-page slice specs and ADRs, no spec-driven tooling | 70% | Spec Kit-style ceremony is built for hand-offs between people, and it bloats agent instructions. |

@@ -60,3 +60,15 @@ Refs: D-26, ADR-003
 - Merge by **squash** only. The PR title becomes the commit header on `main`, so it is held to the commit rules. Commits on the branch can be messy.
 - Fill in [the template](.github/pull_request_template.md). The Privacy section is never deleted.
 - Review your own diff before asking for review.
+
+## Agent hooks
+
+`.claude/settings.json` turns rules that must hold every time into Claude Code hooks (PROCESS.md, Gates). The scripts live in `.claude/hooks/`:
+
+- `guard-bash.sh` blocks `--no-verify`, `git commit -n` and any change to `core.hooksPath` other than `.githooks`.
+- `guard-files.sh` asks before an edit adds a package to `Package.swift`, or touches `Package.resolved`, entitlements, `PrivacyInfo.xcprivacy`, `Info.plist`, or the gates themselves (`.githooks/`, `scripts/check-*.sh`, `.claude/`, `.github/workflows/`).
+- `privacy-scan.sh` runs `scripts/check-privacy.sh` on each Swift file Claude edits: networking outside NetworkEgress (VR-5), telemetry SDKs (D-9), and unredacted logging (SP-3). Run it yourself with no arguments to scan every tracked Swift file.
+
+A line that must break a privacy rule carries `// privacy-check: allow <rule> <why>`, so a reviewer can grep for every exception.
+
+Hooks see only Claude's own tool calls, so a file changed through a shell command or by hand escapes them. `scripts/check-privacy.sh` is written to run in CI as well, which closes that gap.

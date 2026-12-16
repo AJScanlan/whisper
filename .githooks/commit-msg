@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+header="$(grep -v '^#' "$1" | sed -n '/[^[:space:]]/{p;q;}')"
+exec "$(git rev-parse --show-toplevel)/scripts/check-commit-msg.sh" "$header"

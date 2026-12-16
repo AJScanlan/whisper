@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Whisper is an iPhone chat app for on-device models in which the user is the only party who can read a conversation. It is a learning project built like a production app. There is no app code yet. Milestone M0 builds the skeleton.
+Whisper is an iPhone chat app for on-device models in which the user is the only party who can read a conversation. It is a learning project built like a production app. The M0 skeleton exists: every module is a placeholder target, and the app shows one placeholder screen.
 
 ## Where things are
 
@@ -13,6 +13,13 @@ Whisper is an iPhone chat app for on-device models in which the user is the only
 - [Docs/DECISIONS.md](Docs/DECISIONS.md) wins any conflict. If another doc disagrees with it, that doc is stale, so fix it in the same PR.
 - A change that settles a design choice adds a D-id row to DECISIONS.md. If there were real alternatives, it also adds an ADR in [Docs/ADR/](Docs/ADR/README.md). Never renumber or reuse an ID. The `/decision` skill does this and checks the ledger.
 - LedgerKit, the event-log engine, lives in its own repo (AJScanlan/LedgerKit). Its `Documentation/SPEC.md` is binding for anything that touches the log.
+
+## Build and test
+
+- `scripts/ci.sh` is the every-change gate: `swift-format lint --strict`, then an import check that fails on any undeclared module dependency and an allowlist of WhisperApp's imports, then build and test through `Whisper.xcworkspace` on an iOS 27.0 simulator. CI runs the same script (D-32).
+- Use `xcrun swift-format` and `xcodebuild`, never a bare `swift`: a swiftly toolchain earlier on PATH is older than Xcode's.
+- Warnings are errors in every target. UI modules (Features, DesignSystem, app) default to `MainActor`; the rest are nonisolated.
+- Open `Whisper.xcworkspace`, not the project. Only the workspace runs the package's tests.
 
 ## Rules that are not negotiable
 

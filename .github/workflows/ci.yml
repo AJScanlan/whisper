@@ -1,0 +1,35 @@
+name: CI
+
+# The every-change gate (PROCESS.md, Gates): format lint, then build and test
+# the whole module graph with Swift 6 and warnings as errors. The steps live
+# in scripts/ci.sh, so a local run and this job do the same thing (D-32).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# macOS minutes cost 10x on a private repo: a new push to a PR cancels its
+# old run. Each commit on main gets its own group, so none is cancelled or
+# dropped from the queue, and every commit there gets a run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      # Pinned to the Xcode used locally (27.0, 27A266a), not the image's
+      # default, so warnings can't differ between a laptop and CI. Bump both
+      # together.
+      DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint, build and test
+        run: scripts/ci.sh

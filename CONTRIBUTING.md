@@ -61,6 +61,10 @@ Refs: D-26, ADR-003
 - Fill in [the template](.github/pull_request_template.md). The Privacy section is never deleted.
 - Review your own diff before asking for review.
 
+## Build and test
+
+Run `scripts/ci.sh` before you push. It is exactly what the `CI` workflow runs: `swift-format lint --strict`, an import check that fails on any module dependency `Package.swift` doesn't declare, an allowlist of the app target's imports, then build and test the `Whisper` scheme through `Whisper.xcworkspace`, with warnings as errors. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
+
 ## Agent hooks
 
 `.claude/settings.json` turns rules that must hold every time into Claude Code hooks (PROCESS.md, Gates). The scripts live in `.claude/hooks/`:

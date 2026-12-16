@@ -11,7 +11,7 @@ Whisper is an iPhone chat app for on-device models in which the user is the only
   - Threats (A, T): [Docs/THREAT-MODEL.md](Docs/THREAT-MODEL.md)
   - Current milestone and its gate: [Docs/ROADMAP.md](Docs/ROADMAP.md)
 - [Docs/DECISIONS.md](Docs/DECISIONS.md) wins any conflict. If another doc disagrees with it, that doc is stale, so fix it in the same PR.
-- A change that settles a design choice adds a D-id row to DECISIONS.md. If there were real alternatives, it also adds an ADR in [Docs/ADR/](Docs/ADR/README.md). Never renumber or reuse an ID.
+- A change that settles a design choice adds a D-id row to DECISIONS.md. If there were real alternatives, it also adds an ADR in [Docs/ADR/](Docs/ADR/README.md). Never renumber or reuse an ID. The `/decision` skill does this and checks the ledger.
 - LedgerKit, the event-log engine, lives in its own repo (AJScanlan/LedgerKit). Its `Documentation/SPEC.md` is binding for anything that touches the log.
 
 ## Rules that are not negotiable

@@ -9,8 +9,9 @@
 #   *.entitlements       capabilities; PROCESS gate: unchanged unless the
 #   PrivacyInfo.xcprivacy  PR says so
 #   Info.plist           ATS exceptions and usage strings live here
-#   .githooks/, scripts/check-*.sh, .claude/settings*.json, .claude/hooks/,
-#   .github/workflows/   the gates themselves
+#   .githooks/, scripts/check-*.sh, scripts/test-check-*.sh,
+#   .claude/settings*.json, .claude/hooks/,
+#   .github/workflows/   the gates themselves and their tests
 set -euo pipefail
 
 input="$(cat)"
@@ -62,7 +63,7 @@ case "$name" in
 esac
 
 case "$rel" in
-  .githooks/* | scripts/check-*.sh | .claude/hooks/* | .claude/settings.json | .claude/settings.local.json | .github/workflows/*)
+  .githooks/* | scripts/check-*.sh | scripts/test-check-*.sh | .claude/hooks/* | .claude/settings.json | .claude/settings.local.json | .github/workflows/*)
     ask "$rel: this file enforces a gate. A change here can loosen the checks on every later change." ;;
 esac
 

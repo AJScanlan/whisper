@@ -54,6 +54,12 @@ Refs: D-26, ADR-003
 - Locally: run `git config core.hooksPath .githooks` once per clone to turn on the `commit-msg` hook.
 - On GitHub: the `PR title` workflow checks every PR title.
 
+## Issues
+
+- File work with [the Task template](.github/ISSUE_TEMPLATE/task.md), on the web or with `gh issue create --template Task`. Its "Done when" items must pass or fail without judgement.
+- Set the milestone (M0 to M5) whose gate the work moves, as in [the roadmap](Docs/ROADMAP.md).
+- The PR that finishes an issue closes it with a `Closes: #12` footer.
+
 ## Pull requests
 
 - One purpose per PR. A refactor needed for a feature goes in its own PR, first.

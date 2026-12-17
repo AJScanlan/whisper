@@ -1,7 +1,7 @@
 # A scripted message replays from the event log
 
 - **Milestone**: M0, gate item it moves: "a test sends a message through the scripted model and replays it from the event log"
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: VR-1, VR-7, NFR-8, FR-1, T10, SP-6, D-14, D-27, D-10
 
 ## Behaviour
@@ -17,7 +17,7 @@
 - [x] Adding `import Understudy` to any file in `Sources/` makes `scripts/ci.sh` exit non-zero. Checked once by hand in `Sources/Domain`, then reverted.
 - [x] `jq -r '.pins[].identity' Package.resolved | sort` prints exactly `grdb.swift` and `ledgerkit`. This stands in for the allowlist gate until it exists.
 - [x] `scripts/check-privacy.sh` exits 0, and `scripts/ci.sh` exits 0.
-- [ ] The `CI` workflow is green on this PR, which proves the hosted runner resolves LedgerKit from its public tag.
+- [x] The `CI` workflow is green on this PR, which proves the hosted runner resolves LedgerKit from its public tag.
 
 ## Out of scope
 

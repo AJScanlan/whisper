@@ -72,4 +72,4 @@ These stay after every mitigation. Say them plainly on the public privacy page.
 - **Screen recording and shoulder-surfing** are only partly mitigated by the privacy cover.
 - **Apple learns which asset packs a device downloads.** Accepted for v1.
 - **Exported files** leave Whisper's protection. Full exports are encrypted by default; single-conversation Markdown exports are plaintext by design.
-- **Deleted conversations leave metadata.** Event envelopes (timestamps, sequence numbers, device ID) outlive crypto-shredding unless compaction purges them (D-8).
+- **Deleted conversations leave metadata.** Event envelopes (event IDs, sequence numbers and timestamps) outlive crypto-shredding unless compaction purges them (D-8).

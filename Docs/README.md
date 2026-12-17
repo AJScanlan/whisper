@@ -30,6 +30,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-17 | 0.11 | ARCHITECTURE.md's event model now describes the log LedgerKit 0.1.0 writes, with its ten event kinds, and lists what is still planned: compaction, payload encryption, fuller provenance and v2 sync fields. |
 | 2026-12-17 | 0.10 | Docs pass: corrected claims that had gone stale since M0 began. PROCESS.md's Gates table now says what enforces each gate today and marks the rest planned, its repo layout matches the repo, and its status names D-31 and D-32. Also fixed: CONTRIBUTING.md's list of guarded paths, the `m0/ci-green-skeleton` slice marked Done, CHARTER.md's M0 line, and ARCHITECTURE.md's witness sentence and missing ADR-010 row. |
 | 2026-12-17 | 0.9 | Logged D-33: doc comments on every public Swift declaration, TODOs that cite a tracking ID, and the `write-docs` skill for documentation style. |
 | 2026-12-16 | 0.8 | First code: the Swift 6 skeleton and hosted CI. Logged D-32 and ADR-010 (CI runner, Xcode pin, isolation defaults). Added the first slice spec, `m0/ci-green-skeleton`. |

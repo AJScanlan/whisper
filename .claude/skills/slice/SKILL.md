@@ -31,7 +31,7 @@ The slice fits one session and leaves `main` green. If the request is bigger, do
 
 Copy `template.md` (next to this file) to `Docs/specs/m<N>/<kebab-slug>.md`. The slug names the outcome, such as `replay-scripted-message`, not the activity. Keep the whole spec under half a page. If a section has nothing to say, write "None" rather than padding it.
 
-**Behaviour** describes what an observer sees: the user, a calling module, or the event log. Use the domain's own names (`UserMessageAppended`, `GenerationChunkCommitted`), not class names that don't exist yet.
+**Behaviour** describes what an observer sees: the user, a calling module, or the event log. Use the domain's own names (`userMessageAppended`, `deltaAppended`), not class names that don't exist yet.
 
 **Acceptance checks** are the core. Each one must:
 - pass or fail with no judgement call

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-process-and-agent-docs
+expected_outcome: |
+  A findings report, with no files changed, that locates each problem by file and line with evidence and a proposed fix, ordered by severity. It flags that PROCESS.md's Gates table claims checks that don't exist yet, and that scripts/ci.sh is described in more than one place.

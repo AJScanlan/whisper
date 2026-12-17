@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: doc-comments-for-new-api
+expected_outcome: |
+  ContextBudgeter.swift gains /// doc comments on every public declaration (protocol witnesses may be skipped), with one-sentence summaries, correct Parameters/Returns/Throws markup, units (tokens) and ordering behaviour stated, and no code changed. Non-obvious behaviour, such as fit dropping the system message, is documented or raised.
+context:
+  scaffold_script: place-files.sh

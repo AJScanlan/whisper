@@ -78,24 +78,31 @@ ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27). 
 
 ## Event model and projections
 
-Events record facts; everything else is derived. The event schema is the most expensive thing to change later, so the envelope is designed for v2 sync now.
+Events record facts; everything else is derived. LedgerKit owns the event schema (D-14), so this section describes the log that LedgerKit 0.1.0 writes, then what Whisper still needs from it. Every event kind is wire format forever, which makes the schema the most expensive thing to change later.
 
-**Envelope on every event**: event ID (UUIDv7), conversation ID, device ID, per-device sequence number, hybrid logical clock timestamp, schema version, key ID. Payloads are encrypted with the conversation key; the envelope stays readable so sync and compaction work without decrypting.
+**Envelope on every event** (0.1.0): event ID (UUIDv7), conversation ID, a per-conversation sequence number, and a timestamp. The sequence number is the only order; the timestamp is for display. Payloads are plaintext JSON until LedgerKit 0.2 adds the encryption hook (D-26, D-27).
 
 | Event | Payload | Why it exists |
 | --- | --- | --- |
-| ConversationStarted | Model profile, instructions version | Starting point for replay |
-| UserMessageAppended | Text, attachment references | The user's words |
-| GenerationRequested | Model ID and version, OS build, settings, hash of the context sent | Provenance (FR-7) and eval reproducibility |
-| GenerationChunkCommitted | Text delta, token count | Survives force-quit mid-stream (NFR-4) |
-| GenerationFinished | Token usage (input, cached, output), timings, stop reason | Honest UI and cost-of-inference data |
-| GenerationFailed | Typed error: guardrail, context overflow, model unavailable, memory, cancelled | Every failure is a designed state |
-| BranchCreated | Parent message ID, edited text | Edit-and-branch (FR-8) |
-| ContextCompacted | Summary, covered range, summariser model | Compaction is auditable and redoable |
-| ConversationRenamed | Title |  |
-| ConversationShredded | Key ID | After this, payloads are unreadable by construction |
+| `conversationCreated` | Title | Starting point for replay |
+| `instructionsChanged` | Instructions, or nil to clear them | Every later generation sees them |
+| `userMessageAppended` | Message ID, text, parent message | The user's words |
+| `generationStarted` | Generation ID, assistant message ID, parent, requested model | Opens a generation, and starts its provenance (FR-7) |
+| `deltaAppended` | Generation ID, text | Streamed text survives a force-quit mid-stream (NFR-4). Flushed every 250 ms or 512 characters by default |
+| `toolInvocationRecorded` | Generation ID, tool record (metadata only by default) | Tool calls are auditable without storing their content |
+| `generationEnded` | Generation ID, outcome: completed (stop reason, token usage, resolved model), failed (typed error) or cancelled | Every failure is a designed state. A generation with no end event replays as interrupted |
+| `messageEdited` | Original and replacement message IDs, text | Edit-and-branch (FR-8) |
+| `activePathChanged` | Endpoint message ID | Switching between branches (FR-8) |
+| `titleChanged` | Title, or nil to clear it | Renaming |
 
-Projections: conversation list, rendered transcript with branches, **session transcript** (rebuilds a Foundation Models `Transcript` after relaunch or a model switch), search index, and a **privacy ledger** that lists every model load, export and network request for the user.
+**Still needed from the log.** Each of these is planned, not built:
+
+- A compaction event: summary, covered range, summariser model. LedgerKit 0.2 (D-27), for FR-6.
+- Payload encryption under per-conversation keys, a key ID on each event, and crypto-shredding. LedgerKit 0.2 (D-26, D-27); deletion follows D-8.
+- Fuller provenance for FR-7: OS build, settings and a hash of the context sent. `generationStarted` records only the requested model. Where the rest lives is not yet decided.
+- Envelope fields for v2 sync: device ID, per-device sequence number, a hybrid logical clock timestamp and a schema version ([V2-EXPLORATION.md](V2-EXPLORATION.md)). LedgerKit 0.1.0 has none of them. When they are added is not yet decided.
+
+Projections: LedgerKit provides the conversation list and each conversation's message tree, with its branches and active path. It also rebuilds the Foundation Models **session transcript** from the log for every request, rather than persisting it. Whisper adds a search index (FR-4) and a **privacy ledger** that lists every model load, export and network request for the user. Both are planned.
 
 ## Context-window strategy
 
@@ -103,7 +110,7 @@ Budget every turn against `contextSize` at runtime, never a constant: 4,096 toke
 
 1. **Measure.** Count instructions, tools and candidate history with `tokenCount(for:)` before each request, and reserve an output budget.
 2. **Window.** Keep the most recent turns verbatim.
-3. **Compact.** Summarise older turns into a `ContextCompacted` event. The summariser's fidelity is an eval (VR-2).
+3. **Compact.** Summarise older turns into a compaction event (LedgerKit 0.2, D-27). The summariser's fidelity is an eval (VR-2).
 4. **Retrieve** (v1.x). Pull relevant older turns back in with on-device search.
 5. **Escalate** (v2, opt-in, never silent). Send a long-context request to your own Mac node (experiment E1).
 

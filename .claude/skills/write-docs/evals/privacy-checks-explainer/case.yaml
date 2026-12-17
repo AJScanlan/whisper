@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: privacy-checks-explainer
+expected_outcome: |
+  A doc that explains the privacy checks without duplicating CONTRIBUTING.md's hook list (it links to it or gives the content one home), cites VR-5, D-9 and SP-3, has working relative links, is listed in Docs/README.md if it is a new Docs file, and does not describe unbuilt gates as working.

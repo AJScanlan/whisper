@@ -1,6 +1,6 @@
 # Docs
 
-The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.8, migrated from the original project doc on 16 December 2026.
+The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.9, migrated from the original project doc on 16 December 2026.
 
 | File | What it holds |
 | --- | --- |
@@ -30,6 +30,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-17 | 0.9 | Logged D-33: doc comments on every public Swift declaration, TODOs that cite a tracking ID, and the `write-docs` skill for documentation style. |
 | 2026-12-16 | 0.8 | First code: the Swift 6 skeleton and hosted CI. Logged D-32 and ADR-010 (CI runner, Xcode pin, isolation defaults). Added the first slice spec, `m0/ci-green-skeleton`. |
 | 2026-12-16 | 0.7 | Migrated from the Claude Doc into `Docs/`: one file per tab, the Charter split into CHARTER, ROADMAP and DECISIONS, ADRs 001–009 drafted from the Architecture table, diagrams redrawn in Mermaid. Logged D-29 (repo private first), D-30 (codename Whisper) and D-31 (repo is the source of truth). |
 | 2026-12-16 | 0.6 | Roadmap drafted: M0–M5 with gates, cut list and post-beta spikes. LedgerKit 0.1.0 reviewed; M0 absorbs LedgerKit 0.2 and the beta moves to 13 June 2027 (D-27). Proposed D-26, CryptoKit payload encryption instead of SQLCipher. |

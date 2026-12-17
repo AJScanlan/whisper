@@ -33,7 +33,7 @@ flowchart TD
     NE --> Net
 ```
 
-Features see only Domain; Domain reaches inference, the event log and the model catalog through witnesses, so every layer below it can be swapped for a scripted fake in tests. Two targets sit outside the picture: EvalSuite (test-only) and Labs (flagged spikes that no production module may import).
+Features see only Domain; Domain reaches inference and the model catalog through witnesses, so those can be swapped for a scripted fake in tests. The event log is a direct dependency on LedgerKit. Two targets sit outside the picture: EvalSuite (test-only) and Labs (flagged spikes that no production module may import).
 
 ## Modules and dependency rules
 
@@ -70,6 +70,7 @@ Each row has an ADR in [`ADR/`](ADR/README.md); rows backed by a decided D-id ar
 | [007](ADR/007-output-rendering.md) | Output rendering | Native `AttributedString` Markdown; no web views; no remote loads | 85% | A web-view renderer: richer, but a script and exfiltration surface |
 | [008](ADR/008-telemetry.md) | Telemetry | None; MetricKit stays on device; diagnostics export only on request | 85% | Opt-in privacy-preserving analytics |
 | [009](ADR/009-minimum-os.md) | Minimum OS | iOS 27 | 85% | iOS 26 with a custom abstraction for open models |
+| [010](ADR/010-ci-and-compiler-settings.md) | CI and compiler settings | GitHub's hosted `xcode-27` runner pinned to Xcode 27.0; Swift 6 with warnings as errors; `MainActor` by default in UI modules only (D-32) | 75% | A self-hosted Mac now: free and fast, but once the repo is public a fork's pull request could run code on it |
 
 ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
 

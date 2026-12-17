@@ -1,7 +1,7 @@
 # CI is green on a Swift 6 skeleton
 
 - **Milestone**: M0, gate item it moves: "CI green on every commit" (deliverable: "CI with Swift 6 strict concurrency and zero warnings")
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: NFR-7, NFR-8, D-10, D-30, D-32, ADR-010
 
 ## Behaviour
@@ -18,7 +18,7 @@
 - [x] Adding a warning (an unused `let`) to Storage or to WhisperApp makes `scripts/ci.sh` exit non-zero. Checked once by hand, then reverted.
 - [x] Adding `import Storage` to ChatFeature, or `import NetworkEgress` to WhisperApp, makes `scripts/ci.sh` exit non-zero. Checked once by hand, then reverted.
 - [x] `scripts/check-privacy.sh` exits 0 over the new Swift files.
-- [ ] The `CI` workflow is green on this PR.
+- [x] The `CI` workflow is green on this PR.
 
 ## Out of scope
 

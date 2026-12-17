@@ -70,7 +70,7 @@ Run `scripts/ci.sh` before you push. It is exactly what the `CI` workflow runs: 
 `.claude/settings.json` turns rules that must hold every time into Claude Code hooks (PROCESS.md, Gates). The scripts live in `.claude/hooks/`:
 
 - `guard-bash.sh` blocks `--no-verify`, `git commit -n` and any change to `core.hooksPath` other than `.githooks`.
-- `guard-files.sh` asks before an edit adds a package to `Package.swift`, or touches `Package.resolved`, entitlements, `PrivacyInfo.xcprivacy`, `Info.plist`, or the gates themselves (`.githooks/`, `scripts/check-*.sh`, `scripts/test-check-*.sh`, `.claude/`, `.github/workflows/`).
+- `guard-files.sh` asks before an edit adds a package to `Package.swift`, or touches `Package.resolved`, entitlements, `PrivacyInfo.xcprivacy`, `Info.plist`, or the gates themselves (`.githooks/`, `scripts/check-*.sh`, `scripts/test-check-*.sh`, `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.github/workflows/`). Skills in `.claude/skills/` are not gates, so edits to them pass without a prompt.
 - `privacy-scan.sh` runs `scripts/check-privacy.sh` on each Swift file Claude edits: networking outside NetworkEgress (VR-5), telemetry SDKs (D-9), and unredacted logging (SP-3). Run it yourself with no arguments to scan every tracked Swift file.
 
 A line that must break a privacy rule carries `// privacy-check: allow <rule> <why>`, so a reviewer can grep for every exception.

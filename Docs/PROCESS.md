@@ -1,8 +1,8 @@
 # Process and structure
 
-As of Dec 16, 2026
+As of Dec 17, 2026
 
-Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. This document is proposed: no D-ids are assigned yet.
+Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Two parts of this document are decided: `Docs/` as the source of truth (D-31), and the CI runner and compiler settings (D-32). The rest is proposed and has no D-id yet.
 
 ## Evidence
 
@@ -41,15 +41,16 @@ Eval method, adapted from the FAQ above: run error analysis on about 100 of your
 
 ## Gates
 
-Anything that must happen every time is a hook, a deny rule or a CI check. CLAUDE.md holds guidance only. The test layers themselves are in the [testing table in ARCHITECTURE.md](ARCHITECTURE.md#testing-and-verification-strategy); this table says how each gate is enforced.
+Anything that must happen every time is a hook, a deny rule or a CI check. CLAUDE.md holds guidance only. The test layers themselves are in the [testing table in ARCHITECTURE.md](ARCHITECTURE.md#testing-and-verification-strategy); this table says how each gate is enforced today, and marks what is still planned. The agent hooks are listed in [CONTRIBUTING.md](../CONTRIBUTING.md#agent-hooks).
 
 | Gate | Enforced by | Runs |
 | --- | --- | --- |
-| Build, swift-format, unit and property tests | Agent stop hook locally, CI on every PR | Every change |
-| Dependency allowlist: fail if `Package.resolved` gains an unapproved package | `scripts/check-privacy.sh` in a hook and CI | Every change |
-| Networking only in NetworkEgress: fail on networking imports or `URLSession` anywhere else | Same script, static check | Every change |
-| `PrivacyInfo.xcprivacy` and entitlements unchanged unless the PR says so | Same script, diff check | Every change |
-| Module dependency rules from the Architecture table | SPM target graph, plus an import check for the must-not rows | Every change |
+| Build, swift-format, unit and property tests, zero warnings | `scripts/ci.sh`, run by the `CI` workflow and locally before a push. Planned: an agent stop hook that runs it before a session ends | Every change |
+| Commit headers and PR titles follow Conventional Commits | `scripts/check-commit-msg.sh`, run by the `commit-msg` git hook and the `PR title` workflow | Every change |
+| Networking only in NetworkEgress, no telemetry SDKs, no public log interpolation (VR-5, D-9, SP-3) | `scripts/check-privacy.sh`: a hook on every Swift file an agent edits, and the `Privacy` workflow on every PR | Every change |
+| Module dependency rules from the Architecture table (NFR-8) | The SwiftPM target graph, SwiftPM's import check on package targets, and an import allowlist for WhisperApp, all in `scripts/ci.sh` (ADR-010) | Every change |
+| Dependency allowlist: fail if `Package.resolved` gains an unapproved package (D-9) | Planned, needed before the first package lands. Today `guard-files.sh` asks before an agent edit adds a package or touches `Package.resolved`; edits by hand go unchecked | Every change |
+| `PrivacyInfo.xcprivacy` and entitlements unchanged unless the PR says so | Planned CI diff check. Today `guard-files.sh` asks before an agent edits either file; neither file exists yet | Every change |
 | Evaluations against stored baselines | EvalSuite test plan, run locally on the Mac | Per model or instruction change, per OS beta, per milestone gate |
 | Device integration: memory, thermals, time to first token | XCTest metrics and Instruments on device | Per milestone |
 
@@ -57,12 +58,12 @@ The privacy checks are the highest-leverage gates. In a privacy-first app, the f
 
 ## Repository layout
 
-Whisper is a thin Xcode app plus one local Swift package with a target per module from the [Architecture table](ARCHITECTURE.md#modules-and-dependency-rules). This follows Point-Free’s [isowords](https://pointfree.co/blog/posts/57-a-tour-of-isowords) layout and Apple’s [local packages guidance](https://developer.apple.com/documentation/xcode/organizing-your-code-with-local-packages). The module graph is the dependency rule, so the build enforces it.
+Whisper is a thin Xcode app plus one local Swift package with a target per module from the [Architecture table](ARCHITECTURE.md#modules-and-dependency-rules). This follows Point-Free’s [isowords](https://pointfree.co/blog/posts/57-a-tour-of-isowords) layout and Apple’s [local packages guidance](https://developer.apple.com/documentation/xcode/organizing-your-code-with-local-packages). The module graph is the dependency rule, so the build enforces it. The tree shows the repo as of M0; comments mark what is planned and when. Every module under `Sources/` is an empty placeholder until its first slice lands.
 
 ```
 whisper/
 ├─ Whisper.xcworkspace        # the package folder plus the project, so the app scheme can run package tests (D-32)
-├─ Whisper.xcodeproj          # WhisperApp target only: entitlements, Info.plist, PrivacyInfo, assets
+├─ Whisper.xcodeproj          # WhisperApp target only, with a generated Info.plist; entitlements and PrivacyInfo join when needed
 ├─ WhisperApp/                # @main, scenes, composition root
 ├─ Package.swift              # every module below is a target here
 ├─ Sources/
@@ -74,12 +75,14 @@ whisper/
 │  ├─ NetworkEgress/          # the only networking code
 │  ├─ DesignSystem/
 │  └─ Labs/                   # spikes behind flags; nothing in production imports it
-├─ Tests/                     # one test target per module
-├─ EvalSuite/                 # Evaluations + Swift Testing; datasets as JSON; own test plan, not in CI
-├─ Docs/                     # charter, requirements, architecture, decisions; ADR/ and specs/ inside
-├─ scripts/                   # ci.sh, check-privacy.sh, model export
-├─ CLAUDE.md                  # about 60 lines: commands, conventions, gotchas
-└─ .claude/                   # settings.json with hooks and deny rules; skills, including Point-Free's
+├─ Tests/                     # DomainTests today; a test target per module as each gains code
+├─ EvalSuite/                 # planned for M1: Evaluations + Swift Testing; datasets as JSON; own test plan, not in CI
+├─ Docs/                      # charter, requirements, architecture, decisions; ADR/ and specs/ inside
+├─ scripts/                   # ci.sh, check-commit-msg.sh, check-privacy.sh and its self-test
+├─ .githooks/                 # commit-msg, turned on per clone (CONTRIBUTING.md)
+├─ .github/                   # CI, PR title and Privacy workflows; the PR template
+├─ CLAUDE.md                  # about 40 lines: where things are, build and test, the non-negotiable rules
+└─ .claude/                   # settings.json with hooks; the decision, slice and write-docs skills. Point-Free's skills join with TCA
 ```
 
 - **Heavy dependencies stay out of features.** Features see Inference and ModelDelivery only through Domain’s witnesses, so they never compile MLX, Core AI or GRDB. That keeps builds and previews fast, and fast narrow builds are what make agent loops cheap.

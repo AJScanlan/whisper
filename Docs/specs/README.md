@@ -4,4 +4,4 @@ Half-page specs, one per slice of work. Each one is the contract that the tests,
 
 | Milestone | Slice | Status |
 | --- | --- | --- |
-| M0 | [CI is green on a Swift 6 skeleton](m0/ci-green-skeleton.md) | Ready |
+| M0 | [CI is green on a Swift 6 skeleton](m0/ci-green-skeleton.md) | Done |

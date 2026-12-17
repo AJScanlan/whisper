@@ -15,7 +15,7 @@ Envelope fields survive crypto-shredding (THREAT-MODEL.md, residual risks; D-8).
 
 ## Decision
 
-LedgerKit 0.2 adds the key ID and nothing else to the envelope. The device ID, the per-device sequence number and the HLC timestamp are designed in LedgerKit's v0.3 sync design doc. Until they land, every Whisper log has exactly one writer, the device that created it, so a decode-time upcaster can backfill them exactly.
+LedgerKit 0.2 adds the key ID and nothing else to the envelope. The device ID, the per-device sequence number and the HLC timestamp are designed in LedgerKit's v0.3 sync design doc. Until they land, every Whisper log has exactly one writer, the device that created it, so a store migration can backfill them exactly.
 
 ## Alternatives
 
@@ -25,7 +25,7 @@ LedgerKit 0.2 adds the key ID and nothing else to the envelope. The device ID, t
 ## Consequences
 
 - The backfill is exact only because of the single writer. Each existing row gets this device's ID, its per-conversation sequence becomes its per-device sequence, and its HLC is derived from its timestamp, with the sequence breaking ties if the wall clock went backwards.
-- The `schema_version` column routes the upcaster, so old rows decode through one transform and the reducer keeps one shape (LedgerKit ADR-001).
+- The backfill is a store migration that adds envelope columns, not a decode-time upcaster: upcasters reshape payloads, and these fields live on the envelope. It never rewrites payload bytes, because moving a log moves its original bytes (LedgerKit ADR-001).
 - M0's envelope change stays limited to the key ID.
 - Until v0.3, envelopes carry no identifier that is stable across conversations.
 - The migration is real work owed before E2 starts, and LedgerKit's frozen corpus has to cover it.

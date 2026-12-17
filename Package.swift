@@ -33,6 +33,11 @@ let package = Package(
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
         .library(name: "Labs", targets: ["Labs"]),
     ],
+    dependencies: [
+        // Up to the next minor: before 1.0, a minor release may break the
+        // event format, and taking LedgerKit 0.2 is its own change (D-27).
+        .package(url: "https://github.com/AJScanlan/LedgerKit.git", .upToNextMinor(from: "0.1.0"))
+    ],
     targets: [
         // Features: TCA reducers and views. Domain and DesignSystem only.
         .target(name: "ChatFeature", dependencies: ["Domain", "DesignSystem"], swiftSettings: mainActor),
@@ -41,8 +46,12 @@ let package = Package(
         .target(name: "SettingsFeature", dependencies: ["Domain", "DesignSystem"], swiftSettings: mainActor),
 
         // Domain reaches Inference and ModelDelivery through witnesses, not
-        // imports. LedgerKit joins when M0 pins it (D-27).
-        .target(name: "Domain", swiftSettings: strict),
+        // imports. LedgerKit is its one direct dependency (D-14).
+        .target(
+            name: "Domain",
+            dependencies: [.product(name: "LedgerKit", package: "LedgerKit")],
+            swiftSettings: strict
+        ),
         .target(name: "Inference", swiftSettings: strict),
         .target(name: "Storage", swiftSettings: strict),
         .target(name: "ModelDelivery", dependencies: ["NetworkEgress"], swiftSettings: strict),
@@ -52,7 +61,17 @@ let package = Package(
         // Spikes behind flags. No production module may depend on Labs.
         .target(name: "Labs", swiftSettings: strict),
 
-        .testTarget(name: "DomainTests", dependencies: ["Domain"], swiftSettings: strict),
+        // Only tests get Understudy's scripted model (VR-1), so no shipping
+        // target can reach it.
+        .testTarget(
+            name: "DomainTests",
+            dependencies: [
+                "Domain",
+                .product(name: "LedgerKit", package: "LedgerKit"),
+                .product(name: "Understudy", package: "LedgerKit"),
+            ],
+            swiftSettings: strict
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

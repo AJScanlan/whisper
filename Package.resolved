@@ -1,0 +1,24 @@
+{
+  "originHash" : "0403e59761456bab895d92498549c547f757d2da599dcaace723dcf61fa9d87c",
+  "pins" : [
+    {
+      "identity" : "grdb.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/groue/GRDB.swift.git",
+      "state" : {
+        "revision" : "ba709ef3c4976c5bde0eea7e997d6a7e31ac1c8d",
+        "version" : "7.12.1"
+      }
+    },
+    {
+      "identity" : "ledgerkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AJScanlan/LedgerKit.git",
+      "state" : {
+        "revision" : "603f5820ae6ca71a253e45dc9f27a12c326e3371",
+        "version" : "0.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}

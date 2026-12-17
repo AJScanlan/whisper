@@ -1,6 +1,6 @@
 # Docs
 
-The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.10, migrated from the original project doc on 16 December 2026.
+The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.12, migrated from the original project doc on 16 December 2026.
 
 | File | What it holds |
 | --- | --- |
@@ -12,7 +12,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 | [THREAT-MODEL.md](THREAT-MODEL.md) | Assets, adversaries (A), threats and mitigations (T), residual risks |
 | [PROCESS.md](PROCESS.md) | How work moves: slices, gates, repo layout, tooling (proposed) |
 | [specs/](specs/README.md) | Half-page slice specs, one per piece of work, by milestone |
-| [ADR/](ADR/README.md) | Architecture decision records 001–010 |
+| [ADR/](ADR/README.md) | Architecture decision records 001–011 |
 | [LANDSCAPE.md](LANDSCAPE.md) | Apple's on-device stack, small models, prior art, sources |
 | [V2-EXPLORATION.md](V2-EXPLORATION.md) | What decentralisation means here; experiments E1–E3 |
 | [NAMING.md](NAMING.md) | Brand name research (Q14, still open) |
@@ -30,6 +30,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-17 | 0.12 | Proposed D-34 and ADR-011: device IDs, per-device sequence numbers and HLC timestamps wait for LedgerKit's v0.3 sync design, and logs keep one writer until then. ARCHITECTURE.md, V2-EXPLORATION.md and ADR-002 updated to match; ARCHITECTURE.md no longer says LedgerKit lacks a schema version. |
 | 2026-12-17 | 0.11 | ARCHITECTURE.md's event model now describes the log LedgerKit 0.1.0 writes, with its ten event kinds, and lists what is still planned: compaction, payload encryption, fuller provenance and v2 sync fields. |
 | 2026-12-17 | 0.10 | Docs pass: corrected claims that had gone stale since M0 began. PROCESS.md's Gates table now says what enforces each gate today and marks the rest planned, its repo layout matches the repo, and its status names D-31 and D-32. Also fixed: CONTRIBUTING.md's list of guarded paths, the `m0/ci-green-skeleton` slice marked Done, CHARTER.md's M0 line, and ARCHITECTURE.md's witness sentence and missing ADR-010 row. |
 | 2026-12-17 | 0.9 | Logged D-33: doc comments on every public Swift declaration, TODOs that cite a tracking ID, and the `write-docs` skill for documentation style. |

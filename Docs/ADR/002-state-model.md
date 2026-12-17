@@ -21,6 +21,8 @@ SwiftData models as the source of truth: simpler, but loses provenance, branchin
 
 The event schema becomes the most expensive thing to change, so the envelope is designed for v2 sync now. Replay determinism needs property tests (VR-7). Whisper's needs drive LedgerKit's roadmap (learning goal L4).
 
+> **Superseded in part (D-34):** the sync fields (device ID, per-device sequence number and HLC timestamp) are not designed now. They wait for LedgerKit's v0.3 sync design, and logs keep a single writer until then, so they can be backfilled exactly ([ADR-011](011-sync-envelope-timing.md)).
+
 ## Revisit if
 
 LedgerKit cannot meet a Must requirement in time for its milestone gate.

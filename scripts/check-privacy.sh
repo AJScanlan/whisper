@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Static privacy checks on Swift sources. Used by the Claude Code
-# PostToolUse hook (.claude/hooks/privacy-scan.sh) and meant for CI too,
-# so both enforce one definition.
+# Static privacy checks on Swift sources. The Claude Code PostToolUse hook
+# (.claude/hooks/privacy-scan.sh) runs it on each Swift file an agent edits,
+# and the Privacy workflow (.github/workflows/privacy.yml) runs it on every
+# pull request and push to main, so both enforce one definition.
 #
 #   scripts/check-privacy.sh                   # every tracked .swift file
 #   scripts/check-privacy.sh path/to/File.swift ...

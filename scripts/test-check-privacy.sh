@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Self-test for scripts/check-privacy.sh. Until Whisper has Swift code, a
-# scan of the repo passes trivially, so CI also runs this: it builds a
-# throwaway repo with known violations and known clean lines, and fails if
-# the checker misses one or flags one it shouldn't.
+# Self-test for scripts/check-privacy.sh. A broken checker would pass every
+# scan, so the Privacy workflow runs this first: it builds a throwaway repo
+# with known violations and known clean lines, and fails if the checker
+# misses one or flags one it shouldn't.
 #
 #   scripts/test-check-privacy.sh
 set -euo pipefail

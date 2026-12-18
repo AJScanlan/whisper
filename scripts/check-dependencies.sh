@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# The dependency gate (SP-10, T10, D-9). Every package Whisper resolves must
+# be one that a decision approved, and nothing else may slip in beside it.
+#
+#   scripts/check-dependencies.sh
+#
+# It fails when:
+#   - a committed Package.resolved, at the root or anywhere else such as a
+#     workspace's xcshareddata, pins an identity and location that
+#     scripts/dependency-allowlist.txt doesn't list. A listed identity at
+#     another location, such as a fork, counts as unlisted.
+#   - an allowlist entry matches no pin. The list must equal what ships, so
+#     a removed package takes its entry with it.
+#   - the Xcode project declares a remote package (XCRemoteSwiftPackageReference).
+#     Packages reach the app only through the local package's Package.swift.
+#
+# Versions are not checked: a bump of an allowed package needs no ADR.
+# Allowlist lines are "<identity> <location> <ref>", where ref is the D-id or
+# ADR that approved the package. Blank lines and lines starting with # are
+# ignored. Exits 1 on any finding, 2 on a malformed allowlist.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+allowlist=scripts/dependency-allowlist.txt
+[[ -f "$allowlist" ]] || { echo "error: $allowlist is missing" >&2; exit 2; }
+
+# "<identity> <location>" for each entry, after checking every line has a ref.
+allowed=""
+lineno=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+  lineno=$((lineno + 1))
+  case "$line" in '' | '#'*) continue ;; esac
+  read -r identity location ref _ <<<"$line"
+  if [[ -z "${ref:-}" ]]; then
+    echo "error: $allowlist:$lineno: want \"<identity> <location> <ref>\", got: $line" >&2
+    exit 2
+  fi
+  allowed+="$identity $location"$'\n'
+done <"$allowlist"
+allowed="$(printf '%s' "$allowed" | sort -u)"
+
+findings=0
+finding() { echo "error: $1" >&2; findings=$((findings + 1)); }
+
+# Every pin in every committed Package.resolved, as "<identity> <location>".
+resolved_pins=""
+while IFS= read -r -d '' file; do
+  pins="$(jq -r '.pins[]? | "\(.identity) \(.location)"' "$file")"
+  while IFS= read -r pin; do
+    [[ -n "$pin" ]] || continue
+    if ! grep -qxF -- "$pin" <<<"$allowed"; then
+      finding "$file: ${pin%% *} (${pin#* }) is not on $allowlist. A new package needs an ADR and an allowlist entry (D-9)."
+    fi
+    resolved_pins+="$pin"$'\n'
+  done <<<"$pins"
+done < <(git ls-files -z -- 'Package.resolved' '*/Package.resolved')
+
+while IFS= read -r entry; do
+  [[ -n "$entry" ]] || continue
+  if ! grep -qxF -- "$entry" <<<"$resolved_pins"; then
+    finding "$allowlist: ${entry%% *} (${entry#* }) matches no pin in any committed Package.resolved. Remove the stale entry."
+  fi
+done <<<"$allowed"
+
+while IFS= read -r -d '' project; do
+  while IFS= read -r match; do
+    finding "$project:${match%%:*}: XCRemoteSwiftPackageReference. Add packages to Package.swift, not the Xcode project."
+  done < <(grep -n 'isa = XCRemoteSwiftPackageReference' "$project" || true)
+done < <(git ls-files -z -- '*.pbxproj')
+
+if (( findings > 0 )); then
+  echo "$findings dependency finding(s)." >&2
+  exit 1
+fi
+echo "Dependencies match $allowlist."

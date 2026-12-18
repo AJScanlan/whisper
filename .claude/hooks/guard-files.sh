@@ -5,7 +5,8 @@
 #
 #   Package.swift        only when an edit adds a .package(...) dependency
 #                        (CLAUDE.md: no new dependency without an ADR)
-#   Package.resolved     dependency set (D-9)
+#   Package.resolved,    dependency set (D-9)
+#   scripts/dependency-allowlist.txt
 #   *.entitlements       capabilities; PROCESS gate: unchanged unless the
 #   PrivacyInfo.xcprivacy  PR says so
 #   Info.plist           ATS exceptions and usage strings live here
@@ -63,7 +64,7 @@ case "$name" in
 esac
 
 case "$rel" in
-  .githooks/* | scripts/check-*.sh | scripts/test-check-*.sh | .claude/hooks/* | .claude/settings.json | .claude/settings.local.json | .github/workflows/*)
+  .githooks/* | scripts/check-*.sh | scripts/dependency-allowlist.txt | scripts/test-check-*.sh | .claude/hooks/* | .claude/settings.json | .claude/settings.local.json | .github/workflows/*)
     ask "$rel: this file enforces a gate. A change here can loosen the checks on every later change." ;;
 esac
 

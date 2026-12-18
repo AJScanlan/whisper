@@ -14,13 +14,13 @@
 
 ## Acceptance checks
 
-- [ ] `scripts/test-check-dependencies.sh` exits 0. In a throwaway repo it asserts that the checker passes on the current two pins with a version bump, and that it fails in each of these cases: an unlisted identity; `ledgerkit` at another location; an allowlisted package that no file resolves; an unlisted pin in a second committed `Package.resolved` (such as `Whisper.xcworkspace/xcshareddata/swiftpm/`); a `project.pbxproj` containing `XCRemoteSwiftPackageReference`.
-- [ ] `scripts/check-dependencies.sh` exits 0 on this branch.
-- [ ] Adding `swift-collections` to `Package.swift` and running `scripts/ci.sh` exits non-zero in two ways. First, without committing the updated `Package.resolved`, it fails at resolution. Second, with `Package.resolved` updated, it fails at the allowlist step. Checked once by hand, then reverted, and the PR's Testing section records both outputs.
+- [x] `scripts/test-check-dependencies.sh` exits 0. In a throwaway repo it asserts that the checker passes on the current two pins with a version bump, and that it fails in each of these cases: an unlisted identity; `ledgerkit` at another location; an allowlisted package that no file resolves; an unlisted pin in a second committed `Package.resolved` (such as `Whisper.xcworkspace/xcshareddata/swiftpm/`); a `project.pbxproj` containing `XCRemoteSwiftPackageReference`.
+- [x] `scripts/check-dependencies.sh` exits 0 on this branch.
+- [x] Adding `swift-collections` to `Package.swift` and running `scripts/ci.sh` exits non-zero in two ways. First, without committing the updated `Package.resolved`, it fails at resolution. Second, with `Package.resolved` updated, it fails at the allowlist step. Checked once by hand, then reverted, and the PR's Testing section records both outputs.
 - [ ] `scripts/ci.sh` exits 0, and the `CI` workflow is green on this PR.
-- [ ] `grep -n dependency-allowlist .claude/hooks/guard-files.sh` prints a match.
-- [ ] The `jq` check in `Docs/specs/m0/replay-scripted-message.md` points to `scripts/check-dependencies.sh`. PROCESS.md's Gates row for the dependency allowlist is no longer "Planned", and CONTRIBUTING.md's `scripts/ci.sh` paragraph names the step.
-- [ ] `scripts/check-privacy.sh` and `.claude/skills/decision/scripts/ledger.sh check` exit 0.
+- [x] `grep -n dependency-allowlist .claude/hooks/guard-files.sh` prints a match.
+- [x] The `jq` check in `Docs/specs/m0/replay-scripted-message.md` points to `scripts/check-dependencies.sh`. PROCESS.md's Gates row for the dependency allowlist is no longer "Planned", and CONTRIBUTING.md's `scripts/ci.sh` paragraph names the step.
+- [x] `scripts/check-privacy.sh` and `.claude/skills/decision/scripts/ledger.sh check` exit 0.
 
 ## Out of scope
 

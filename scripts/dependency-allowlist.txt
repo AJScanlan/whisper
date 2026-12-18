@@ -1,0 +1,8 @@
+# Every package Whisper may resolve, direct or transitive (D-9, SP-10).
+# scripts/check-dependencies.sh fails unless this list equals the pins in
+# every committed Package.resolved. A new line needs the D-id or ADR that
+# approved the package.
+#
+# identity location ref
+grdb.swift https://github.com/groue/GRDB.swift.git D-26
+ledgerkit https://github.com/AJScanlan/LedgerKit.git D-14

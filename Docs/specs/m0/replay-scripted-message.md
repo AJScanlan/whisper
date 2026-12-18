@@ -15,7 +15,7 @@
 - [x] `DomainTests/scriptedReplyIsRecorded`: after `send("hello")` against `ScriptedLanguageModel(script: "hi there")`, the returned `Outcome` is `.completed` and `activeMessages` is a user message "hello" followed by an assistant message "hi there".
 - [x] `DomainTests/replayYieldsSameConversation`: the store writes to a temporary `.sqlite(at:)` file with `snapshots: .refreshing(afterEachGeneration: false, orAfterEvents: .max)`. A second store opened on that file returns a `Conversation` equal (`==`) to the one the first store returned, with empty `diagnostics`.
 - [x] Adding `import Understudy` to any file in `Sources/` makes `scripts/ci.sh` exit non-zero. Checked once by hand in `Sources/Domain`, then reverted.
-- [x] `jq -r '.pins[].identity' Package.resolved | sort` prints exactly `grdb.swift` and `ledgerkit`. This stands in for the allowlist gate until it exists.
+- [x] `scripts/check-dependencies.sh` exits 0 with exactly `grdb.swift` and `ledgerkit` on the allowlist. A `jq` check on `Package.resolved` stood in here until that gate existed ([dependency-allowlist-gate](dependency-allowlist-gate.md)).
 - [x] `scripts/check-privacy.sh` exits 0, and `scripts/ci.sh` exits 0.
 - [x] The `CI` workflow is green on this PR, which proves the hosted runner resolves LedgerKit from its public tag.
 

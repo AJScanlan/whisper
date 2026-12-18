@@ -18,11 +18,20 @@ xcodebuild -version
 echo "--- swift-format lint"
 xcrun swift-format lint --strict --recursive --parallel Package.swift Sources Tests WhisperApp
 
+echo "--- dependency allowlist"
+# Every resolved package must be on scripts/dependency-allowlist.txt (D-9,
+# T10). The self-test runs first, because a broken checker passes everything.
+scripts/test-check-dependencies.sh
+scripts/check-dependencies.sh
+
 echo "--- module dependency rule"
 # xcodebuild puts every module in one products folder, so an import that
 # Package.swift doesn't declare (ChatFeature importing Storage) still builds
-# there. SwiftPM's import check fails on it (NFR-8).
+# there. SwiftPM's import check fails on it (NFR-8). Resolution uses only the
+# committed Package.resolved, so a Package.swift change that the allowlist
+# hasn't seen fails here instead of resolving something new.
 xcrun swift build \
+    --only-use-versions-from-resolved-file \
     --triple arm64-apple-ios27.0-simulator \
     --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
     --explicit-target-dependency-import-check error \

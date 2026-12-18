@@ -14,7 +14,7 @@ One file per decision that has real alternatives and lasting consequences. Every
 | [008](008-telemetry.md) | No telemetry | Accepted (D-9) |
 | [009](009-minimum-os.md) | Minimum OS iOS 27 | Accepted (D-10, D-16) |
 | [010](010-ci-and-compiler-settings.md) | Hosted CI and strict compiler settings | Accepted (D-32) |
-| [011](011-sync-envelope-timing.md) | v2 sync envelope fields wait for LedgerKit's sync design | Proposed (D-34) |
+| [011](011-sync-envelope-timing.md) | v2 sync envelope fields wait for LedgerKit's sync design | Accepted (D-34) |
 
 ## Writing one
 

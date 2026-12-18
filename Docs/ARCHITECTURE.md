@@ -71,7 +71,7 @@ Each row has an ADR in [`ADR/`](ADR/README.md); rows backed by a decided D-id ar
 | [008](ADR/008-telemetry.md) | Telemetry | None; MetricKit stays on device; diagnostics export only on request | 85% | Opt-in privacy-preserving analytics |
 | [009](ADR/009-minimum-os.md) | Minimum OS | iOS 27 | 85% | iOS 26 with a custom abstraction for open models |
 | [010](ADR/010-ci-and-compiler-settings.md) | CI and compiler settings | GitHub's hosted `xcode-27` runner pinned to Xcode 27.0; Swift 6 with warnings as errors; `MainActor` by default in UI modules only (D-32) | 75% | A self-hosted Mac now: free and fast, but once the repo is public a fork's pull request could run code on it |
-| [011](ADR/011-sync-envelope-timing.md) | Sync envelope timing | Device ID, per-device sequence and HLC timestamp wait for LedgerKit's v0.3 sync design; logs keep one writer so an upcaster backfills them exactly (D-34) | 75% | All three in LedgerKit 0.2: no migration, but shapes fixed before a sync design, and a stable device ID that outlives deletion |
+| [011](ADR/011-sync-envelope-timing.md) | Sync envelope timing | Device ID, per-device sequence and HLC timestamp wait for LedgerKit's v0.3 sync design; logs keep one writer so a store migration backfills them exactly (D-34) | 75% | All three in LedgerKit 0.2: no migration, but shapes fixed before a sync design, and a stable device ID that outlives deletion |
 
 ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
 
@@ -101,7 +101,7 @@ Events record facts; everything else is derived. LedgerKit owns the event schema
 - A compaction event: summary, covered range, summariser model. LedgerKit 0.2 (D-27), for FR-6.
 - Payload encryption under per-conversation keys, a key ID on each event, and crypto-shredding. LedgerKit 0.2 (D-26, D-27); deletion follows D-8.
 - Fuller provenance for FR-7: OS build, settings and a hash of the context sent. `generationStarted` records only the requested model. Where the rest lives is not yet decided.
-- Envelope fields for v2 sync: device ID, per-device sequence number and a hybrid logical clock timestamp ([V2-EXPLORATION.md](V2-EXPLORATION.md)). LedgerKit's v0.3 sync design adds them, not 0.2 (D-34, ADR-011). Until then every log has one writer, so an upcaster can backfill them exactly. The schema version that routes that upcaster already exists: LedgerKit 0.1.0 writes it in a column on every row.
+- Envelope fields for v2 sync: device ID, per-device sequence number and a hybrid logical clock timestamp ([V2-EXPLORATION.md](V2-EXPLORATION.md)). LedgerKit's v0.3 sync design adds them, not 0.2 (D-34, ADR-011). Until then every log has one writer, so a store migration that adds envelope columns can backfill them exactly. The schema version is not missing: LedgerKit 0.1.0 writes it in a column on every row.
 
 Projections: LedgerKit provides the conversation list and each conversation's message tree, with its branches and active path. It also rebuilds the Foundation Models **session transcript** from the log for every request, rather than persisting it. Whisper adds a search index (FR-4) and a **privacy ledger** that lists every model load, export and network request for the user. Both are planned.
 

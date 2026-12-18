@@ -164,8 +164,21 @@ package.targets.append(
 EOF2
 expect_reject binary-target binaryTarget
 
+# SwiftPM prefers a version-specific manifest over Package.swift, so one
+# could carry a binaryTarget past a check that reads only Package.swift.
+repo="$(new_repo versioned-manifest)"
+cp "$repo/Package.swift" "$repo/Package@swift-6.2.swift"
+expect_reject versioned-manifest Package@swift-6.2.swift
+
+# A manifest whose name differs only in case still opens on macOS's
+# case-insensitive file system.
+repo="$(new_repo case-variant-manifest)"
+mkdir -p "$repo/Tools"
+cp "$repo/Package.swift" "$repo/Tools/package.swift"
+expect_reject case-variant-manifest Tools/package.swift
+
 if (( failures > 0 )); then
   printf '%d check(s) failed.\n' "$failures" >&2
   exit 1
 fi
-printf 'check-dependencies.sh self-test passed (1 allowed set passed, 9 rejected).\n'
+printf 'check-dependencies.sh self-test passed (1 allowed set passed, 11 rejected).\n'

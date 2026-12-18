@@ -15,9 +15,11 @@
 #     "pins" array. An unknown format fails closed instead of yielding no pins.
 #   - the Xcode project declares a remote package (XCRemoteSwiftPackageReference).
 #     Packages reach the app only through the root Package.swift.
-#   - a Package.swift is tracked anywhere but the root, since no committed
-#     Package.resolved would record its dependencies.
-#   - a tracked Package.swift mentions binaryTarget. A binary target's
+#   - any manifest is tracked besides the root Package.swift: one in a
+#     subfolder, whose dependencies no committed Package.resolved records, or
+#     a version-specific Package@swift-*.swift, which SwiftPM would read
+#     instead. Names match without case, as macOS's file system does.
+#   - a tracked manifest mentions binaryTarget. A binary target's
 #     artifact never appears in Package.resolved, and none is approved.
 #
 # Versions are not checked: a bump of an allowed package needs no ADR.
@@ -81,12 +83,13 @@ done < <(git ls-files -z -- '*.pbxproj')
 
 while IFS= read -r -d '' manifest; do
   if [[ "$manifest" != Package.swift ]]; then
-    finding "$manifest: only the root Package.swift may declare packages, because no committed Package.resolved records this one's dependencies."
+    finding "$manifest: the root Package.swift must be the only manifest. A nested one has dependencies no committed Package.resolved records, and SwiftPM reads a version-specific one instead of Package.swift."
   fi
   while IFS= read -r match; do
     finding "$manifest:${match%%:*}: binaryTarget. A binary artifact bypasses Package.resolved, and none is approved (D-9)."
   done < <(grep -n 'binaryTarget' "$manifest" || true)
-done < <(git ls-files -z -- 'Package.swift' '*/Package.swift')
+done < <(git ls-files -z -- ':(icase)Package.swift' ':(icase)*/Package.swift' \
+  ':(icase)Package@swift*.swift' ':(icase)*/Package@swift*.swift')
 
 if (( findings > 0 )); then
   echo "$findings dependency finding(s)." >&2

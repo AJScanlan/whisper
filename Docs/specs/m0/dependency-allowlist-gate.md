@@ -1,7 +1,7 @@
 # An unapproved package fails CI
 
 - **Milestone**: M0, gate item it moves: "CI green on every commit". It guards the next deliverable, "TCA + LedgerKit skeleton", which brings in TCA's transitive packages (#13).
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: SP-6, SP-10, T10, D-9, D-32, D-14, D-26, #17
 
 ## Behaviour
@@ -17,7 +17,7 @@
 - [x] `scripts/test-check-dependencies.sh` exits 0. In a throwaway repo it asserts that the checker passes on the current two pins with a version bump, and that it fails in each of these cases: an unlisted identity; `ledgerkit` at another location; an allowlisted package that no file resolves; an unlisted pin in a second committed `Package.resolved` (such as `Whisper.xcworkspace/xcshareddata/swiftpm/`); a `project.pbxproj` containing `XCRemoteSwiftPackageReference`; a version 1 `Package.resolved`; a `Package.resolved` that isn't JSON; a nested `Tools/Package.swift`; a `binaryTarget` in the root manifest; a root `Package@swift-6.2.swift`; a nested `Tools/package.swift`.
 - [x] `scripts/check-dependencies.sh` exits 0 on this branch.
 - [x] Adding `swift-collections` to `Package.swift` and running `scripts/ci.sh` exits non-zero in two ways. First, without committing the updated `Package.resolved`, it fails at resolution. Second, with `Package.resolved` updated, it fails at the allowlist step. Checked once by hand, then reverted, and the PR's Testing section records both outputs.
-- [ ] `scripts/ci.sh` exits 0, and the `CI` workflow is green on this PR.
+- [x] `scripts/ci.sh` exits 0, and the `CI` workflow is green on this PR.
 - [x] `grep -n dependency-allowlist .claude/hooks/guard-files.sh` prints a match.
 - [x] The `jq` check in `Docs/specs/m0/replay-scripted-message.md` points to `scripts/check-dependencies.sh`. PROCESS.md's Gates row for the dependency allowlist is no longer "Planned", and CONTRIBUTING.md's `scripts/ci.sh` paragraph names the step.
 - [x] `scripts/check-privacy.sh` and `.claude/skills/decision/scripts/ledger.sh check` exit 0.

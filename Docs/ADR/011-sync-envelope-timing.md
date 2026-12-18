@@ -1,6 +1,6 @@
 # ADR-011: v2 sync envelope fields wait for LedgerKit's sync design
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-17
 - **Decision log**: D-34
 - **Credence**: 75%

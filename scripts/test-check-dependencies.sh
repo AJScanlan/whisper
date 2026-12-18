@@ -57,6 +57,11 @@ $grdb D-26
 $ledgerkit D-14
 EOF
   write_resolved "$repo/Package.resolved" "$grdb 7.12.1" "$ledgerkit 0.1.0"
+  cat >"$repo/Package.swift" <<'MANIFEST'
+// swift-tools-version: 6.2
+import PackageDescription
+let package = Package(name: "Whisper", targets: [.target(name: "Domain")])
+MANIFEST
   printf '// !$*UTF8*$!\n{ objects = { }; }\n' >"$repo/Whisper.xcodeproj/project.pbxproj"
   git -C "$repo" init -q
   printf '%s\n' "$repo"
@@ -123,8 +128,44 @@ cat >"$repo/Whisper.xcodeproj/project.pbxproj" <<'EOF'
 EOF
 expect_reject project-package XCRemoteSwiftPackageReference
 
+# A Package.resolved in a format the checker doesn't read, such as Xcode's
+# older version 1 layout, must fail closed rather than yield no pins.
+repo="$(new_repo legacy-format)"
+mkdir -p "$repo/Whisper.xcworkspace/xcshareddata/swiftpm"
+cat >"$repo/Whisper.xcworkspace/xcshareddata/swiftpm/Package.resolved" <<'EOF2'
+{ "object" : { "pins" : [ { "package" : "swift-collections",
+  "repositoryURL" : "https://github.com/apple/swift-collections.git",
+  "state" : { "revision" : "0", "version" : "1.2.0" } } ] }, "version" : 1 }
+EOF2
+expect_reject legacy-format Whisper.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+# A Package.resolved that isn't JSON at all.
+repo="$(new_repo malformed-resolved)"
+printf 'not json\n' >"$repo/Package.resolved"
+expect_reject malformed-resolved Package.resolved
+
+# A second manifest brings its own dependencies, which no committed
+# Package.resolved records.
+repo="$(new_repo nested-manifest)"
+mkdir -p "$repo/Tools"
+cp "$repo/Package.swift" "$repo/Tools/Package.swift"
+expect_reject nested-manifest Tools/Package.swift
+
+# A binary target downloads an artifact that Package.resolved never lists.
+repo="$(new_repo binary-target)"
+cat >>"$repo/Package.swift" <<'EOF2'
+package.targets.append(
+  .binaryTarget(
+    name: "Tracker",
+    url: "https://example.com/Tracker.xcframework.zip",
+    checksum: "0000"
+  )
+)
+EOF2
+expect_reject binary-target binaryTarget
+
 if (( failures > 0 )); then
   printf '%d check(s) failed.\n' "$failures" >&2
   exit 1
 fi
-printf 'check-dependencies.sh self-test passed (1 allowed set passed, 5 rejected).\n'
+printf 'check-dependencies.sh self-test passed (1 allowed set passed, 9 rejected).\n'

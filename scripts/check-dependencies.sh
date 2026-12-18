@@ -11,8 +11,14 @@
 #     another location, such as a fork, counts as unlisted.
 #   - an allowlist entry matches no pin. The list must equal what ships, so
 #     a removed package takes its entry with it.
+#   - a committed Package.resolved isn't JSON with "version" 2 or 3 and a
+#     "pins" array. An unknown format fails closed instead of yielding no pins.
 #   - the Xcode project declares a remote package (XCRemoteSwiftPackageReference).
-#     Packages reach the app only through the local package's Package.swift.
+#     Packages reach the app only through the root Package.swift.
+#   - a Package.swift is tracked anywhere but the root, since no committed
+#     Package.resolved would record its dependencies.
+#   - a tracked Package.swift mentions binaryTarget. A binary target's
+#     artifact never appears in Package.resolved, and none is approved.
 #
 # Versions are not checked: a bump of an allowed package needs no ADR.
 # Allowlist lines are "<identity> <location> <ref>", where ref is the D-id or
@@ -46,7 +52,11 @@ finding() { echo "error: $1" >&2; findings=$((findings + 1)); }
 # Every pin in every committed Package.resolved, as "<identity> <location>".
 resolved_pins=""
 while IFS= read -r -d '' file; do
-  pins="$(jq -r '.pins[]? | "\(.identity) \(.location)"' "$file")"
+  if ! jq -e '(.version == 2 or .version == 3) and (.pins | type == "array")' "$file" >/dev/null 2>&1; then
+    finding "$file: not a Package.resolved this check reads (JSON with \"version\" 2 or 3 and a \"pins\" array). Regenerate it with Xcode 15 or later."
+    continue
+  fi
+  pins="$(jq -r '.pins[] | "\(.identity) \(.location)"' "$file")"
   while IFS= read -r pin; do
     [[ -n "$pin" ]] || continue
     if ! grep -qxF -- "$pin" <<<"$allowed"; then
@@ -68,6 +78,15 @@ while IFS= read -r -d '' project; do
     finding "$project:${match%%:*}: XCRemoteSwiftPackageReference. Add packages to Package.swift, not the Xcode project."
   done < <(grep -n 'isa = XCRemoteSwiftPackageReference' "$project" || true)
 done < <(git ls-files -z -- '*.pbxproj')
+
+while IFS= read -r -d '' manifest; do
+  if [[ "$manifest" != Package.swift ]]; then
+    finding "$manifest: only the root Package.swift may declare packages, because no committed Package.resolved records this one's dependencies."
+  fi
+  while IFS= read -r match; do
+    finding "$manifest:${match%%:*}: binaryTarget. A binary artifact bypasses Package.resolved, and none is approved (D-9)."
+  done < <(grep -n 'binaryTarget' "$manifest" || true)
+done < <(git ls-files -z -- 'Package.swift' '*/Package.swift')
 
 if (( findings > 0 )); then
   echo "$findings dependency finding(s)." >&2

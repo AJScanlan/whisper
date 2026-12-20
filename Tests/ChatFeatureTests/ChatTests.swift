@@ -1,0 +1,133 @@
+import ComposableArchitecture
+import Domain
+import Foundation
+import Testing
+
+@testable import ChatFeature
+
+// Acceptance checks for Docs/specs/m0/chat-reducer-mirrors-snapshots.md.
+// Every TestStore here is exhaustive, so an action, state change or effect a
+// test doesn't assert fails it. Each test overrides only the ChatClient
+// endpoints it expects; calling any other fails the test.
+@Suite(.timeLimit(.minutes(1)))
+struct ChatTests {
+
+    @Test func taskCreatesConversationAndMirrorsSnapshots() async {
+        let snapshotsRequested = LockIsolated<[ConversationSnapshot.ID]>([])
+        let empty = ConversationSnapshot(id: x, messages: [])
+        let streaming = ConversationSnapshot(id: x, messages: [hello, reply(.streaming, "")])
+        let complete = ConversationSnapshot(id: x, messages: [hello, reply(.complete, "hi there")])
+
+        let store = TestStore(initialState: Chat.State()) {
+            Chat()
+        } withDependencies: {
+            $0.chatClient.createConversation = { x }
+            $0.chatClient.snapshots = { conversation in
+                snapshotsRequested.withValue { $0.append(conversation) }
+                let (stream, continuation) = AsyncStream<ConversationSnapshot>.makeStream()
+                continuation.yield(empty)
+                continuation.yield(streaming)
+                continuation.yield(complete)
+                continuation.finish()
+                return stream
+            }
+        }
+
+        await store.send(.task)
+        await store.receive(\.conversationCreated) { $0.conversation = x }
+        await store.receive(\.snapshotReceived) { $0.messages = empty.messages }
+        await store.receive(\.snapshotReceived) { $0.messages = streaming.messages }
+        await store.receive(\.snapshotReceived) { $0.messages = complete.messages }
+
+        #expect(snapshotsRequested.value == [x])
+    }
+
+    @Test func sendClearsDraftAndCallsClient() async {
+        let sent = LockIsolated<[Sent]>([])
+        let store = TestStore(initialState: Chat.State(conversation: x, draft: "hello")) {
+            Chat()
+        } withDependencies: {
+            $0.chatClient.send = { text, conversation in
+                sent.withValue { $0.append(Sent(text: text, conversation: conversation)) }
+            }
+        }
+
+        await store.send(.sendButtonTapped) { $0.draft = "" }
+        await store.finish()
+
+        #expect(sent.value == [Sent(text: "hello", conversation: x)])
+    }
+
+    @Test func blankDraftSendsNothing() async {
+        // No endpoint is overridden, so any call to the client fails the test.
+        let store = TestStore(initialState: Chat.State(conversation: x, draft: "  \n")) {
+            Chat()
+        }
+
+        await store.send(.sendButtonTapped)
+    }
+
+    @Test func failedSendRestoresDraft() async {
+        struct NotRecorded: Error {}
+        let store = TestStore(initialState: Chat.State(conversation: x, draft: "hello")) {
+            Chat()
+        } withDependencies: {
+            $0.chatClient.send = { _, _ in throw NotRecorded() }
+        }
+
+        await store.send(.sendButtonTapped) { $0.draft = "" }
+        await store.receive(\.sendFailed) { $0.draft = "hello" }
+    }
+
+    @Test func cancellingTaskEndsSubscription() async {
+        let terminated = LockIsolated(false)
+        let store = TestStore(initialState: Chat.State()) {
+            Chat()
+        } withDependencies: {
+            $0.chatClient.createConversation = { x }
+            $0.chatClient.snapshots = { _ in
+                // Never finishes on its own: only cancellation ends it.
+                let (stream, continuation) = AsyncStream<ConversationSnapshot>.makeStream()
+                continuation.onTermination = { _ in terminated.setValue(true) }
+                continuation.yield(ConversationSnapshot(id: x, messages: []))
+                return stream
+            }
+        }
+
+        let task = await store.send(.task)
+        await store.receive(\.conversationCreated) { $0.conversation = x }
+        await store.receive(\.snapshotReceived)
+        await task.cancel()
+
+        #expect(terminated.value)
+    }
+}
+
+// MARK: - Fixtures
+
+// Nonisolated, unlike the rest of this MainActor target, because the stub
+// endpoints are @Sendable closures that run off the main actor.
+
+/// The conversation every test uses.
+nonisolated private let x = ConversationSnapshot.ID(UUID(0))
+
+nonisolated private let hello = ConversationSnapshot.Message(
+    id: .init(UUID(1)),
+    role: .user,
+    text: "hello",
+    status: .complete
+)
+
+/// The assistant's reply, with the same ID at every stage of its stream.
+nonisolated private func reply(
+    _ status: ConversationSnapshot.Message.Status,
+    _ text: String
+) -> ConversationSnapshot.Message {
+    ConversationSnapshot.Message(id: .init(UUID(2)), role: .assistant, text: text, status: status)
+}
+
+/// One call to `ChatClient.send`.
+nonisolated private struct Sent: Equatable {
+    let text: String
+    let conversation: ConversationSnapshot.ID
+}

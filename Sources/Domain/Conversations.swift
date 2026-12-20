@@ -11,10 +11,8 @@ public actor Conversations {
     private let store: ConversationStore
     private let driver: any GenerationDriving
 
-    /// Tests reach the scripted model through this initializer.
-    ///
-    /// TODO(#13): a public initializer with a real store and model witness
-    /// comes with part 2's live `ChatClient`.
+    /// Tests that need a driver other than `GenerationDriver`, such as
+    /// `SteppedDriver`, reach the store through this initializer.
     init(store: ConversationStore, driver: some GenerationDriving) {
         self.store = store
         self.driver = driver
@@ -24,9 +22,13 @@ public actor Conversations {
     ///
     /// - Throws: if the store can't be opened.
     public init(_ configuration: Configuration) throws {
-        // Red until slice B's implementation lands
-        // (Docs/specs/m0/domain-opens-configured-conversations.md).
-        throw NotImplemented()
+        self.init(
+            store: try ConversationStore(persistence: PersistenceConfiguration(configuration.store)),
+            driver: GenerationDriver(
+                model: configuration.model,
+                descriptor: ModelDescriptor(configuration.modelIdentity)
+            )
+        )
     }
 
     /// Creates an empty conversation.
@@ -73,6 +75,3 @@ public actor Conversations {
         return stream
     }
 }
-
-/// Thrown by the configuration initializer until it is implemented.
-struct NotImplemented: Error {}

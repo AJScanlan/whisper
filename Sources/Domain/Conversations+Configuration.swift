@@ -1,5 +1,6 @@
 import Foundation
 public import FoundationModels
+internal import LedgerKit
 
 extension Conversations {
 
@@ -50,5 +51,23 @@ extension Conversations {
             self.model = model
             self.version = version
         }
+    }
+}
+
+// Domain's mirrors of the two LedgerKit types the configuration stands in
+// for (ADR-013). A field LedgerKit adds to either needs a matching change here.
+
+extension PersistenceConfiguration {
+    init(_ location: Conversations.StoreLocation) {
+        switch location {
+        case .file(let url): self = .sqlite(at: url)
+        case .inMemory: self = .inMemory
+        }
+    }
+}
+
+extension ModelDescriptor {
+    init(_ identity: Conversations.ModelIdentity) {
+        self.init(provider: identity.provider, model: identity.model, version: identity.version)
     }
 }

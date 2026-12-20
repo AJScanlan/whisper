@@ -1,7 +1,7 @@
 # Domain opens Conversations from a public configuration
 
 - **Milestone**: M0, deliverable it moves: "TCA + LedgerKit skeleton with Understudy's `ScriptedLanguageModel`" (#13 part 2, slice B of three. A was ChatFeature's reducer; C wires Storage, Inference, the app and `ChatClient.live`)
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: D-37, ADR-013, D-11, D-20, D-36, NFR-8, FR-1, SP-2, T1
 
 ## Behaviour
@@ -18,11 +18,11 @@
 
 Checks 1–3 live in a new `DomainTests/ConfigurationTests.swift`. It uses plain `import Domain`, not `@testable`, so it compiles only against public API. The model is Understudy's `ScriptedLanguageModel`.
 
-- [ ] `DomainTests/inMemoryConfigurationReplies`: the store is in memory and the script is "hi there". Sending "hello" ends in a snapshot whose messages are exactly user "hello" (complete), then assistant "hi there" (complete).
-- [ ] `DomainTests/fileConfigurationPersistsAcrossInstances`: the store is a file in a new temporary directory. The test sends "hello" and waits for the reply to complete, then releases that instance and opens a second `Conversations` at the same URL. The second one's first snapshot of the same conversation has the same two messages.
-- [ ] `DomainTests/replyRecordsModelIdentity`: the store is a file and the identity is ("understudy", "scripted", "1"). After the reply completes and the instance is released, the test opens a LedgerKit `ConversationStore` at that URL. The assistant message's `model` there equals `ModelDescriptor(provider: "understudy", model: "scripted", version: "1")`.
-- [ ] The `TODO(#13)` on `Conversations`' internal initializer is gone, and the existing DomainTests pass unchanged.
-- [ ] `scripts/ci.sh` exits 0. That covers Domain's check that it imports LedgerKit internally, and the build, which fails if a public signature names an internally imported type.
+- [x] `DomainTests/inMemoryConfigurationReplies`: the store is in memory and the script is "hi there". Sending "hello" ends in a snapshot whose messages are exactly user "hello" (complete), then assistant "hi there" (complete).
+- [x] `DomainTests/fileConfigurationPersistsAcrossInstances`: the store is a file in a new temporary directory. The test sends "hello" and waits for the reply to complete, then releases that instance and opens a second `Conversations` at the same URL. The second one's first snapshot of the same conversation has the same two messages.
+- [x] `DomainTests/replyRecordsModelIdentity`: the store is a file and the identity is ("understudy", "scripted", "1"). After the reply completes and the instance is released, the test opens a LedgerKit `ConversationStore` at that URL. The assistant message's `model` there equals `ModelDescriptor(provider: "understudy", model: "scripted", version: "1")`.
+- [x] The `TODO(#13)` on `Conversations`' internal initializer is gone, and the existing DomainTests pass unchanged.
+- [x] `scripts/ci.sh` exits 0. That covers Domain's check that it imports LedgerKit internally, and the build, which fails if a public signature names an internally imported type.
 
 ## Out of scope
 

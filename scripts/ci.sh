@@ -37,6 +37,17 @@ xcrun swift build \
     --explicit-target-dependency-import-check error \
     --scratch-path .build/spm
 
+echo "--- Domain's LedgerKit import"
+# Domain may import LedgerKit only as `internal import`, so the compiler
+# rejects any public Domain declaration that names a LedgerKit type and no
+# LedgerKit type reaches a Feature module (D-36). Any other import form fails.
+if grep -rnE '^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*([a-z]+[[:space:]]+)?import[[:space:]]+((typealias|struct|class|enum|protocol|let|var|func)[[:space:]]+)?LedgerKit([[:space:].]|$)' \
+    --include='*.swift' Sources/Domain |
+    grep -vE ':[0-9]+:internal import LedgerKit[[:space:]]*$'; then
+    echo "error: Domain must import LedgerKit as 'internal import LedgerKit' (D-36)" >&2
+    exit 1
+fi
+
 echo "--- app imports"
 # WhisperApp is an Xcode target, so the SwiftPM check above can't see it, and
 # xcodebuild links anything a product pulls in transitively. ARCHITECTURE.md

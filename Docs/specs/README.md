@@ -7,4 +7,4 @@ Half-page specs, one per slice of work. Each one is the contract that the tests,
 | M0 | [CI is green on a Swift 6 skeleton](m0/ci-green-skeleton.md) | Done |
 | M0 | [A scripted message replays from the event log](m0/replay-scripted-message.md) | Done |
 | M0 | [An unapproved package fails CI](m0/dependency-allowlist-gate.md) | Done |
-| M0 | [Domain streams conversation snapshots](m0/domain-streams-conversation-snapshots.md) | Ready |
+| M0 | [Domain streams conversation snapshots](m0/domain-streams-conversation-snapshots.md) | Done |

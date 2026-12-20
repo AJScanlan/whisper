@@ -1,7 +1,7 @@
 # Domain streams conversation snapshots
 
 - **Milestone**: M0, deliverable it moves: "TCA + LedgerKit skeleton with Understudy's `ScriptedLanguageModel`" (part 1 of #13; part 2 adds TCA and the reducer)
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: D-35, D-36, ADR-012, D-17, D-14, FR-1, VR-1, NFR-8, T10
 
 ## Behaviour
@@ -13,12 +13,12 @@
 
 ## Acceptance checks
 
-- [ ] `DomainTests/newConversationSnapshotIsEmpty`: the first snapshot for a newly created conversation has that conversation's ID and no messages.
-- [ ] `DomainTests/sendStreamsToCompletedReply`: after a send of "hello" with the script "hi there", the stream yields a snapshot whose messages are user "hello" (complete) then assistant "hi there" (complete). No snapshot before it has an assistant message with status failed, cancelled or interrupted.
-- [ ] `DomainTests/streamingReplyShowsPartialText`: with a script that emits "hi", then waits on a cue, then emits " there", the stream yields a snapshot with an assistant message of status streaming and text "hi" before the cue is released, and a complete "hi there" after.
-- [ ] `DomainTests/failedReplyIsFailed`: with a script that fails, the last snapshot's assistant message has status failed.
-- [ ] Changing `internal import LedgerKit` to `import LedgerKit` in any file in `Sources/Domain` makes `scripts/ci.sh` exit non-zero. Checked once by hand, then reverted.
-- [ ] `scripts/check-dependencies.sh` exits 0 with the allowlist unchanged, and `scripts/ci.sh` exits 0.
+- [x] `DomainTests/newConversationSnapshotIsEmpty`: the first snapshot for a newly created conversation has that conversation's ID and no messages.
+- [x] `DomainTests/sendStreamsToCompletedReply`: after a send of "hello" with the script "hi there", the stream yields a snapshot whose messages are user "hello" (complete) then assistant "hi there" (complete). No snapshot before it has an assistant message with status failed, cancelled or interrupted.
+- [x] `DomainTests/streamingReplyShowsPartialText`: with a driver that emits "hi", then parks at a gate, then emits " there", the stream yields a snapshot with an assistant message of status streaming and text "hi" before the gate opens, and a complete "hi there" after. This check uses `SteppedDriver`, a `GenerationDriving` double in DomainTests, not `ScriptedLanguageModel`: through a real session, Foundation Models may hand out no text while the model is parked, so the partial can be empty (LedgerKit's `projectionFollowsARealStream`). The double goes once LedgerKit ships a public one (AJScanlan/LedgerKit#2).
+- [x] `DomainTests/failedReplyIsFailed`: with a script that fails, the last snapshot's assistant message has status failed.
+- [x] Changing `internal import LedgerKit` to `import LedgerKit` in any file in `Sources/Domain` makes `scripts/ci.sh` exit non-zero. Checked once by hand, then reverted.
+- [x] `scripts/check-dependencies.sh` exits 0 with the allowlist unchanged, and `scripts/ci.sh` exits 0.
 
 Tests reach the scripted model through an internal initializer that takes a LedgerKit `GenerationDriving`, using `@testable import Domain`. No public API takes a driver yet.
 

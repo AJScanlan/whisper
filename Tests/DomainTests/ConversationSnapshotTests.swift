@@ -35,20 +35,29 @@ struct ConversationSnapshotTests {
         #expect(!seen.flatMap(\.messages).contains { broken.contains($0.status) })
     }
 
-    // FR-1: a reply still being written is visible as it streams.
+    // FR-1: a reply still being written is visible as it streams. This one
+    // uses `SteppedDriver`, not `ScriptedLanguageModel`: through a real session,
+    // Foundation Models may not hand out "hi" while the model is parked.
     @Test func streamingReplyShowsPartialText() async throws {
-        let cue = Cue()
-        let chat = try conversations(script: ["hi", .wait(until: cue), " there"])
+        let gate = Gate()
+        let chat = Conversations(
+            store: try ConversationStore(persistence: .inMemory),
+            driver: SteppedDriver([.delta("hi"), .park(gate), .delta(" there")])
+        )
         let id = try await chat.createConversation()
         var snapshots = try await chat.snapshots(of: id).makeAsyncIterator()
 
         async let sent: Void = chat.send("hello", in: id)
-        await cue.reached()
-        // The model is parked after "hi", so this snapshot can only arrive mid-stream.
-        let partial = await collect(&snapshots) { $0.messages.last?.role == .assistant }.last
+        await gate.reached()
+        // The driver is parked after "hi", so the first assistant snapshot with
+        // text can only be the partial "hi". Earlier ones may show the reply
+        // streaming with no text yet, which is a real state, not a failure.
+        let partial = await collect(&snapshots) {
+            $0.messages.last?.role == .assistant && $0.messages.last?.text.isEmpty == false
+        }.last
         #expect(partial.map(lines(of:)) == ["user complete: hello", "assistant streaming: hi"])
 
-        await cue.signal()
+        await gate.open()
         try await sent
         let finished = await collect(&snapshots) { $0.messages.last?.isFinishedReply == true }.last
         #expect(finished.map(lines(of:)) == ["user complete: hello", "assistant complete: hi there"])

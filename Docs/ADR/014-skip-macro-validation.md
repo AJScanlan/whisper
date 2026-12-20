@@ -15,6 +15,8 @@ D-32 makes `scripts/ci.sh` the one gate, run the same way on a Mac and on GitHub
 
 `scripts/ci.sh` passes `-skipMacroValidation` to `xcodebuild`. Trust in macro code comes from the allowlist, which decides which packages may resolve, and from the pinned revisions in `Package.resolved`, which decide which code they contain.
 
+The same call passes `-onlyUsePackageVersionsFromResolvedFile` and `-disableAutomaticPackageResolution`, so `xcodebuild` builds exactly the root file's revisions, or fails. Without them, a fresh checkout could resolve a newer release that `Package.swift`'s `from:` range allows, and that release's macros would run without anyone reviewing a pin.
+
 ## Alternatives
 
 - **Trust each macro in Xcode, per machine.** It keeps Xcode's fingerprint check. Rejected because it works only on the Mac that clicked Trust: the hosted runner still fails, so CI and local runs would differ (D-32), and every TCA bump asks again.

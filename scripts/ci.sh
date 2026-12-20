@@ -74,9 +74,14 @@ echo "--- build and test"
 # its test targets to the app scheme. The scheme also builds Labs, which no
 # production module links. Package macros run without Xcode's trust prompt,
 # which a headless build can't answer: the allowlist and the revisions pinned
-# in Package.resolved are what decide which macro code runs (D-38).
+# in Package.resolved are what decide which macro code runs (D-38). So
+# xcodebuild may only build those revisions: it resolves from the root
+# Package.resolved and fails, rather than resolving afresh, if that file
+# can't satisfy Package.swift.
 xcodebuild \
     -skipMacroValidation \
+    -onlyUsePackageVersionsFromResolvedFile \
+    -disableAutomaticPackageResolution \
     -workspace Whisper.xcworkspace \
     -scheme Whisper \
     -destination "$destination" \

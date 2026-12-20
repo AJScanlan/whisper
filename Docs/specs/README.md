@@ -9,3 +9,4 @@ Half-page specs, one per slice of work. Each one is the contract that the tests,
 | M0 | [An unapproved package fails CI](m0/dependency-allowlist-gate.md) | Done |
 | M0 | [Domain streams conversation snapshots](m0/domain-streams-conversation-snapshots.md) | Done |
 | M0 | [ChatFeature's reducer mirrors a conversation through ChatClient](m0/chat-reducer-mirrors-snapshots.md) | Done |
+| M0 | [Domain opens Conversations from a public configuration](m0/domain-opens-configured-conversations.md) | Ready |

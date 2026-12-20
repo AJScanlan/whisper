@@ -23,6 +23,8 @@ flowchart TD
 
     App --> Features
     App -. wires .-> Storage
+    App -. wires .-> Domain
+    App -. wires .-> Inference
     Features --> Domain
     Features --> DS
     Domain --> LK
@@ -41,12 +43,12 @@ The "must not depend on" column is the point: it is what makes the privacy and t
 
 | Module | Responsibility | May depend on | Must not depend on |
 | --- | --- | --- | --- |
-| WhisperApp | Composition root, scenes, lifecycle | Feature modules | — |
+| WhisperApp | Composition root, scenes, lifecycle; builds Domain from Storage's store location and Inference's model (D-37) | Feature modules; Domain, Storage and Inference for wiring only | — |
 | Features (Chat, Library, Models, Settings) | TCA reducers and views; view state as enums | Domain, DesignSystem | Storage, Inference, ModelDelivery, NetworkEgress |
 | Domain | Commands to events, projections, context budgeting, provenance | LedgerKit, and Inference and ModelDelivery through witnesses | UI frameworks, NetworkEgress |
 | Inference | `LanguageModelSession` over every backend; backend registry; measurement hooks | FoundationModels, Core AI, MLX Swift LM | Storage, NetworkEgress |
 | LedgerKit (own repo) | Event log, projections, schema evolution, replay | A storage protocol | Anything Whisper-specific |
-| Storage | Encrypted store, key hierarchy, crypto-shredding, backup exclusion | CryptoKit, Security, LedgerKit’s encryption hook (ADR-003) | NetworkEgress |
+| Storage | Store location, encrypted store, key hierarchy, crypto-shredding, backup exclusion | CryptoKit, Security, LedgerKit’s encryption hook (ADR-003) | NetworkEgress |
 | ModelDelivery | Curated catalog, licence metadata, Background Assets, hash checks | BackgroundAssets, CryptoKit, NetworkEgress | Domain, Storage |
 | NetworkEgress | The only networking code; allowlist; records every request for the privacy page | Foundation networking | Everything else |
 | DesignSystem | Components, tokens, accessibility helpers, Markdown renderer with remote loading disabled | SwiftUI | Domain |
@@ -73,6 +75,7 @@ Each row has an ADR in [`ADR/`](ADR/README.md); rows backed by a decided D-id ar
 | [010](ADR/010-ci-and-compiler-settings.md) | CI and compiler settings | GitHub's hosted `xcode-27` runner pinned to Xcode 27.0; Swift 6 with warnings as errors; `MainActor` by default in UI modules only (D-32) | 75% | A self-hosted Mac now: free and fast, but once the repo is public a fork's pull request could run code on it |
 | [011](ADR/011-sync-envelope-timing.md) | Sync envelope timing | Device ID, per-device sequence and HLC timestamp wait for LedgerKit's v0.3 sync design; logs keep one writer so a store migration backfills them exactly (D-34) | 75% | All three in LedgerKit 0.2: no migration, but shapes fixed before a sync design, and a stable device ID that outlives deletion |
 | [012](ADR/012-feature-domain-boundary.md) | Feature and Domain boundary | Each feature declares its TCA client over a plain async Domain API; Domain yields its own `Sendable` snapshots, never LedgerKit types (D-35, D-36) | 80% | One client in Domain over swift-dependencies, re-exporting LedgerKit's `Conversation`: less code, but Domain gains Point-Free packages and reducers hold LedgerKit types |
+| [013](ADR/013-domain-live-configuration.md) | Domain's live configuration | A Domain-owned configuration: store location from Storage, `any LanguageModel` from Inference, a Domain-owned model identity; WhisperApp wires them (D-37) | 75% | A public LedgerKit import in Domain: less code, but every feature would see LedgerKit |
 
 ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
 

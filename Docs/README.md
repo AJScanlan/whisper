@@ -1,6 +1,6 @@
 # Docs
 
-The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.13, migrated from the original project doc on 16 December 2026.
+The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.14, migrated from the original project doc on 16 December 2026.
 
 | File | What it holds |
 | --- | --- |
@@ -12,7 +12,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 | [THREAT-MODEL.md](THREAT-MODEL.md) | Assets, adversaries (A), threats and mitigations (T), residual risks |
 | [PROCESS.md](PROCESS.md) | How work moves: slices, gates, repo layout, tooling (proposed) |
 | [specs/](specs/README.md) | Half-page slice specs, one per piece of work, by milestone |
-| [ADR/](ADR/README.md) | Architecture decision records 001–011 |
+| [ADR/](ADR/README.md) | Architecture decision records 001–012 |
 | [LANDSCAPE.md](LANDSCAPE.md) | Apple's on-device stack, small models, prior art, sources |
 | [V2-EXPLORATION.md](V2-EXPLORATION.md) | What decentralisation means here; experiments E1–E3 |
 | [NAMING.md](NAMING.md) | Brand name research (Q14, still open) |
@@ -30,6 +30,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-18 | 0.14 | Decided D-35 and D-36 and accepted ADR-012: each feature declares its own TCA client over a plain async Domain API, and Domain yields its own `Sendable` snapshots instead of LedgerKit types. ARCHITECTURE.md's TCA and LedgerKit boundary names both. |
 | 2026-12-18 | 0.13 | Decided D-34 and accepted ADR-011. Corrected D-34's mechanism in DECISIONS.md, ADR-011, ARCHITECTURE.md and V2-EXPLORATION.md: the sync fields are backfilled by a store migration that adds envelope columns, not a payload upcaster. The decision is unchanged. |
 | 2026-12-17 | 0.12 | Proposed D-34 and ADR-011: device IDs, per-device sequence numbers and HLC timestamps wait for LedgerKit's v0.3 sync design, and logs keep one writer until then. ARCHITECTURE.md, V2-EXPLORATION.md and ADR-002 updated to match; ARCHITECTURE.md no longer says LedgerKit lacks a schema version. |
 | 2026-12-17 | 0.11 | ARCHITECTURE.md's event model now describes the log LedgerKit 0.1.0 writes, with its ten event kinds, and lists what is still planned: compaction, payload encryption, fuller provenance and v2 sync fields. |

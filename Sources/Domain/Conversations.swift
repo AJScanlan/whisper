@@ -20,6 +20,15 @@ public actor Conversations {
         self.driver = driver
     }
 
+    /// Opens the store the configuration names and answers with its model.
+    ///
+    /// - Throws: if the store can't be opened.
+    public init(_ configuration: Configuration) throws {
+        // Red until slice B's implementation lands
+        // (Docs/specs/m0/domain-opens-configured-conversations.md).
+        throw NotImplemented()
+    }
+
     /// Creates an empty conversation.
     public func createConversation() async throws -> ConversationSnapshot.ID {
         let conversation = try await store.createConversation()
@@ -64,3 +73,6 @@ public actor Conversations {
         return stream
     }
 }
+
+/// Thrown by the configuration initializer until it is implemented.
+struct NotImplemented: Error {}

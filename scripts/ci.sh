@@ -29,10 +29,14 @@ echo "--- module dependency rule"
 # Package.swift doesn't declare (ChatFeature importing Storage) still builds
 # there. SwiftPM's import check fails on it (NFR-8). Resolution uses only the
 # committed Package.resolved, so a Package.swift change that the allowlist
-# hasn't seen fails here instead of resolving something new.
+# hasn't seen fails here instead of resolving something new. The triple has
+# no OS version, so each package builds at its own minimum platform, as it
+# does under xcodebuild; Whisper's targets still build at iOS 27 from
+# Package.swift. A versioned triple forces 27.0 on every dependency, and
+# swift-perception 2.0.12 doesn't compile there.
 xcrun swift build \
     --only-use-versions-from-resolved-file \
-    --triple arm64-apple-ios27.0-simulator \
+    --triple arm64-apple-ios-simulator \
     --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
     --explicit-target-dependency-import-check error \
     --scratch-path .build/spm
@@ -68,8 +72,16 @@ done < <(grep -rnE '^[[:space:]]*(@[A-Za-z]+[[:space:]]+)*import[[:space:]]' --i
 echo "--- build and test"
 # The workspace, not the project: only a workspace member package exposes
 # its test targets to the app scheme. The scheme also builds Labs, which no
-# production module links.
+# production module links. Package macros run without Xcode's trust prompt,
+# which a headless build can't answer: the allowlist and the revisions pinned
+# in Package.resolved are what decide which macro code runs (D-38). So
+# xcodebuild may only build those revisions: it resolves from the root
+# Package.resolved and fails, rather than resolving afresh, if that file
+# can't satisfy Package.swift.
 xcodebuild \
+    -skipMacroValidation \
+    -onlyUsePackageVersionsFromResolvedFile \
+    -disableAutomaticPackageResolution \
     -workspace Whisper.xcworkspace \
     -scheme Whisper \
     -destination "$destination" \

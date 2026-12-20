@@ -6,3 +6,19 @@
 # identity location ref
 grdb.swift https://github.com/groue/GRDB.swift.git D-26
 ledgerkit https://github.com/AJScanlan/LedgerKit.git D-14
+
+# The Composable Architecture and the packages it resolves (D-17, ADR-005).
+combine-schedulers https://github.com/pointfreeco/combine-schedulers D-17
+swift-case-paths https://github.com/pointfreeco/swift-case-paths D-17
+swift-clocks https://github.com/pointfreeco/swift-clocks D-17
+swift-collections https://github.com/apple/swift-collections D-17
+swift-composable-architecture https://github.com/pointfreeco/swift-composable-architecture.git D-17
+swift-concurrency-extras https://github.com/pointfreeco/swift-concurrency-extras D-17
+swift-custom-dump https://github.com/pointfreeco/swift-custom-dump D-17
+swift-dependencies https://github.com/pointfreeco/swift-dependencies D-17
+swift-identified-collections https://github.com/pointfreeco/swift-identified-collections D-17
+swift-issue-reporting https://github.com/pointfreeco/swift-issue-reporting D-17
+swift-navigation https://github.com/pointfreeco/swift-navigation D-17
+swift-perception https://github.com/pointfreeco/swift-perception D-17
+swift-sharing https://github.com/pointfreeco/swift-sharing D-17
+swift-syntax https://github.com/swiftlang/swift-syntax D-17

@@ -36,11 +36,27 @@ let package = Package(
     dependencies: [
         // Up to the next minor: before 1.0, a minor release may break the
         // event format, and taking LedgerKit 0.2 is its own change (D-27).
-        .package(url: "https://github.com/AJScanlan/LedgerKit.git", .upToNextMinor(from: "0.1.0"))
+        .package(url: "https://github.com/AJScanlan/LedgerKit.git", .upToNextMinor(from: "0.1.0")),
+        // TCA (D-17) stays on 1.x. The trait flags APIs that 2.0 removes, so
+        // the eventual migration is mechanical (PROCESS.md).
+        .package(
+            url: "https://github.com/pointfreeco/swift-composable-architecture.git",
+            from: "1.27.0",
+            traits: ["ComposableArchitecture2Deprecations"]
+        ),
     ],
     targets: [
-        // Features: TCA reducers and views. Domain and DesignSystem only.
-        .target(name: "ChatFeature", dependencies: ["Domain", "DesignSystem"], swiftSettings: mainActor),
+        // Features: TCA reducers and views. Domain, DesignSystem and TCA only.
+        // Each feature declares its own TCA client; Domain stays TCA-free (D-35).
+        .target(
+            name: "ChatFeature",
+            dependencies: [
+                "Domain",
+                "DesignSystem",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            swiftSettings: mainActor
+        ),
         .target(name: "LibraryFeature", dependencies: ["Domain", "DesignSystem"], swiftSettings: mainActor),
         .target(name: "ModelsFeature", dependencies: ["Domain", "DesignSystem"], swiftSettings: mainActor),
         .target(name: "SettingsFeature", dependencies: ["Domain", "DesignSystem"], swiftSettings: mainActor),
@@ -71,6 +87,17 @@ let package = Package(
                 .product(name: "Understudy", package: "LedgerKit"),
             ],
             swiftSettings: strict
+        ),
+
+        // Reducer tests stub ChatClient, so they need no store or model.
+        .testTarget(
+            name: "ChatFeatureTests",
+            dependencies: [
+                "ChatFeature",
+                "Domain",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            swiftSettings: mainActor
         ),
     ],
     swiftLanguageModes: [.v6]

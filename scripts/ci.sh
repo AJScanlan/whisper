@@ -68,8 +68,11 @@ done < <(grep -rnE '^[[:space:]]*(@[A-Za-z]+[[:space:]]+)*import[[:space:]]' --i
 echo "--- build and test"
 # The workspace, not the project: only a workspace member package exposes
 # its test targets to the app scheme. The scheme also builds Labs, which no
-# production module links.
+# production module links. Package macros run without Xcode's trust prompt,
+# which a headless build can't answer: the allowlist and the revisions pinned
+# in Package.resolved are what decide which macro code runs (D-38).
 xcodebuild \
+    -skipMacroValidation \
     -workspace Whisper.xcworkspace \
     -scheme Whisper \
     -destination "$destination" \

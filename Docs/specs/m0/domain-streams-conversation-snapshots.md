@@ -37,4 +37,4 @@ None.
 
 ## Open questions
 
-None. Part 2 needs a decision on how the app supplies the store location and the model witness to Domain's public API. That decision doesn't block this slice.
+None. Part 2 needed a decision on how the app supplies the store location and the model witness to Domain's public API; D-37 settles it. That decision didn't block this slice.

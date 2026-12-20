@@ -35,7 +35,9 @@ struct ChatTests {
 
         await store.send(.task)
         await store.receive(\.conversationCreated) { $0.conversation = x }
-        await store.receive(\.snapshotReceived) { $0.messages = empty.messages }
+        // No closure: state starts with no messages, so mirroring the empty
+        // snapshot changes nothing, and the exhaustive store checks exactly that.
+        await store.receive(\.snapshotReceived)
         await store.receive(\.snapshotReceived) { $0.messages = streaming.messages }
         await store.receive(\.snapshotReceived) { $0.messages = complete.messages }
 

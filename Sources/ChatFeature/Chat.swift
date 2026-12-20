@@ -39,8 +39,52 @@ public struct Chat {
     public init() {}
 
     public var body: some Reducer<State, Action> {
-        // TODO(#13): the behaviour in Docs/specs/m0/chat-reducer-mirrors-snapshots.md.
-        // Empty until then, so ChatFeatureTests fail on their assertions.
-        Reduce { _, _ in .none }
+        BindingReducer()
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none
+
+            case .conversationCreated(let conversation):
+                state.conversation = conversation
+                return .none
+
+            case .sendButtonTapped:
+                guard
+                    let conversation = state.conversation,
+                    !state.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                else { return .none }
+                let text = state.draft
+                state.draft = ""
+                return .run { [chatClient] send in
+                    // A send throws only when the message wasn't recorded, so
+                    // the words go back to the draft instead of being lost.
+                    do {
+                        try await chatClient.send(text, conversation)
+                    } catch {
+                        await send(.sendFailed(draft: text))
+                    }
+                }
+
+            case .sendFailed(let draft):
+                state.draft = draft
+                return .none
+
+            case .snapshotReceived(let snapshot):
+                state.messages = snapshot.messages
+                return .none
+
+            case .task:
+                // One effect for the whole screen's life: cancelling the
+                // view's task ends the snapshot subscription with it.
+                return .run { [chatClient] send in
+                    let conversation = try await chatClient.createConversation()
+                    await send(.conversationCreated(conversation))
+                    for await snapshot in try await chatClient.snapshots(conversation) {
+                        await send(.snapshotReceived(snapshot))
+                    }
+                }
+            }
+        }
     }
 }

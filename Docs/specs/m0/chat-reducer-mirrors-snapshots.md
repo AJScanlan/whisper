@@ -1,7 +1,7 @@
 # ChatFeature's reducer mirrors a conversation through ChatClient
 
 - **Milestone**: M0, deliverable it moves: "TCA + LedgerKit skeleton with Understudy's `ScriptedLanguageModel`" (#13 part 2, slice A of three. B is Domain's public configuration (D-37); C wires Storage, Inference and the app)
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: D-17, D-35, D-36, D-9, ADR-005, ADR-012, FR-1, NFR-8, T10, SP-10
 
 ## Behaviour
@@ -16,14 +16,14 @@
 
 All reducer tests use an exhaustive `TestStore` with a stubbed `ChatClient`, so any action, state change or effect a test doesn't assert fails it.
 
-- [ ] `ChatFeatureTests/taskCreatesConversationAndMirrorsSnapshots`: the stub creates conversation X and yields an empty snapshot, then one with user "hello" (complete) and an assistant message (streaming, text ""), then one with the assistant "hi there" (complete). State's messages equal each snapshot's messages in turn, and the stub's snapshots endpoint was called with X.
-- [ ] `ChatFeatureTests/sendClearsDraftAndCallsClient`: with conversation X and draft "hello", sending sets the draft to "" and the stub records exactly one send of ("hello", X).
-- [ ] `ChatFeatureTests/blankDraftSendsNothing`: with a draft of "  \n", sending changes no state and records no send.
-- [ ] `ChatFeatureTests/failedSendRestoresDraft`: with a stub send that throws, sending "hello" clears the draft, then sets it back to "hello".
-- [ ] `ChatFeatureTests/cancellingTaskEndsSubscription`: after the task is cancelled, the stub's stream reports termination, and the test ends with no effects still running.
-- [ ] `Package.swift` lists `swift-composable-architecture` with `traits: ["ComposableArchitecture2Deprecations"]`, and `ComposableArchitecture` appears only in the ChatFeature and ChatFeatureTests targets' dependencies.
-- [ ] `scripts/check-dependencies.sh` exits 0. Each package that TCA adds has its own line in `scripts/dependency-allowlist.txt` citing D-17.
-- [ ] `scripts/ci.sh` exits 0, including the explicit import check with the new `ChatFeatureTests` target.
+- [x] `ChatFeatureTests/taskCreatesConversationAndMirrorsSnapshots`: the stub creates conversation X and yields an empty snapshot, then one with user "hello" (complete) and an assistant message (streaming, text ""), then one with the assistant "hi there" (complete). State's messages equal each snapshot's messages in turn, and the stub's snapshots endpoint was called with X.
+- [x] `ChatFeatureTests/sendClearsDraftAndCallsClient`: with conversation X and draft "hello", sending sets the draft to "" and the stub records exactly one send of ("hello", X).
+- [x] `ChatFeatureTests/blankDraftSendsNothing`: with a draft of "  \n", sending changes no state and records no send.
+- [x] `ChatFeatureTests/failedSendRestoresDraft`: with a stub send that throws, sending "hello" clears the draft, then sets it back to "hello".
+- [x] `ChatFeatureTests/cancellingTaskEndsSubscription`: after the task is cancelled, the stub's stream reports termination, and the test ends with no effects still running.
+- [x] `Package.swift` lists `swift-composable-architecture` with `traits: ["ComposableArchitecture2Deprecations"]`, and `ComposableArchitecture` appears only in the ChatFeature and ChatFeatureTests targets' dependencies.
+- [x] `scripts/check-dependencies.sh` exits 0. Each package that TCA adds has its own line in `scripts/dependency-allowlist.txt` citing D-17.
+- [x] `scripts/ci.sh` exits 0, including the explicit import check with the new `ChatFeatureTests` target.
 
 ## Out of scope
 

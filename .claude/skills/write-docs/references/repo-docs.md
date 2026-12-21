@@ -33,7 +33,7 @@ The common failure is mixing jobs. Argument in a reference table makes it hard t
 
 - **One H1**, naming what the page holds.
 - **An opening of one to three sentences** that says what the page covers, for whom, and anything it deliberately leaves out. A reader who stops there should know whether to keep reading. `Docs/README.md` opens this way.
-- **"As of" or a status line** for a doc that describes something still moving, such as PROCESS.md's "As of Dec 16, 2026" or README.md's status line. Keep it true.
+- **"As of" or a status line** for a doc that describes something still moving, such as README.md's status line. Keep it true, or cut it: a status nobody updates is worse than none.
 - **H2 sections, then H3**, in sentence case. A heading names its content and front-loads the key word ("Run the tests", not "Testing" or "How do I run the tests?"). Headings are unique within a file, because each one is a link anchor that other docs cite.
 - **No hard line wrapping.** One paragraph is one line, as in every existing doc.
 - **Numbered lists** for steps in order, **bullets** for everything else, and **tables** only for data with at least two dimensions (an ID and its attributes, a file and its job). A two-column table of single words is a list.
@@ -50,18 +50,16 @@ The common failure is mixing jobs. Argument in a reference table makes it hard t
 
 ## Specific files
 
-**README.md** stays short: what, status, where to start, how to build and test, licence. It links rather than explains. Its status line is the first thing a visitor trusts, so update it when a milestone lands.
+**README.md** stays short: what, status, where to start, licence. It links rather than explains. Its status line is the first thing a visitor trusts, so update it when a milestone lands.
 
 **CLAUDE.md** is read at the start of every agent session, so every line costs attention. Keep a line only if an agent would get something wrong without it. A rule that must hold every time belongs in a hook or CI check, with CLAUDE.md naming it in a line (PROCESS.md, Gates). Link to the docs; don't copy them.
 
 **SKILL.md** files are instructions for an agent. The `description` in the frontmatter decides when the skill triggers, so it says what the skill does and lists the situations and phrases that call for it. The body explains why each step matters, because an agent that understands the reason handles the case the instructions didn't foresee. Put long detail in `references/` files that the body tells the agent when to read, and anything deterministic in `scripts/`.
 
-**Docs/README.md's changelog** records changes to what the docs say. A change of substance (a section added, a position changed, a doc removed) gets a row; a typo or link fix doesn't. If the branch already added a row, extend it. Otherwise add one and bump the minor version, as `/decision` does.
-
 ## Keeping docs fresh
 
 - **Change docs in the same change as the code.** Before you finish a code change, search `Docs/`, README.md, CONTRIBUTING.md and CLAUDE.md for the names, commands and paths you changed.
-- **A doc that disagrees with DECISIONS.md is stale.** If your change caused the disagreement, fix it in the same PR (CLAUDE.md). If it was already stale, report it to the user instead (SKILL.md, "Fix what your change breaks").
+- **A doc that disagrees with DECISIONS.md is stale.** SKILL.md's "Fix what your change breaks" says who fixes it and when.
 - **Delete what is wrong** rather than marking it obsolete. Git keeps the history. The exception is reasoning worth keeping, which gets a superseded note, as ADR-002 does: `> **Superseded in part (D-34):** ...`
 - **Describe what exists.** Planned work is labelled as planned and names its milestone or Q-id. Don't describe a design as built.
 - **Say when a doc is partial.** "This covers the M0 modules only" is better than silence, because the reader then knows to look elsewhere.

@@ -2,7 +2,7 @@
 
 As of Dec 17, 2026
 
-Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Two parts of this document are decided: `Docs/` as the source of truth (D-31), and the CI runner and compiler settings (D-32). The rest is proposed and has no D-id yet.
+Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Three parts of this document are decided: `Docs/` as the source of truth (D-31), the CI runner and compiler settings (D-32), and the session retro (D-39). The rest is proposed and has no D-id yet.
 
 ## Evidence
 
@@ -35,7 +35,7 @@ At 6–8 hours a week there are 2–3 focused sessions, so the unit of work is o
 5. **Review.** You review every diff that touches Storage, LedgerKit, key handling, ModelDelivery, NetworkEgress or entitlements. An agent reviewer checks everything else against the spec, told to skip style. Any change that weakens a test gets a human look.
 6. **Merge to trunk** through a self-PR, so CI and review run every time.
 7. **Run evals** when instructions, model, sampling or context-budget logic change, and before every milestone gate. Commit the summary so trends live in git.
-8. **Milestone retro, 15 minutes.** Estimate against actual, the eval trend, and the mistakes agents repeated. A repeated mistake becomes a skill or a hook, not another CLAUDE.md line.
+8. **Retros.** A nontrivial session ends with `/retro` (D-39, ADR-015). It reviews that session from its transcript and challenges one practice where the evidence points at it. It logs findings to `retro-findings.md` in the agent's local memory, and rewrites the handoff note for the next session. A finding becomes a proposed change only when it repeats, or when it was costly and the fix is cheap. **Milestone retro, 15 minutes:** estimate against actual, the eval trend, and the findings log. A repeated mistake becomes a skill or a hook, not another CLAUDE.md line.
 
 Eval method, adapted from the FAQ above: run error analysis on about 100 of your own transcripts first, then define one binary metric per failure mode. Use a model judge only where code can’t check, and validate it against about 30 of your own labels. Thresholds get tolerance bands, not exact values.
 
@@ -82,7 +82,7 @@ whisper/
 ├─ .githooks/                 # commit-msg, turned on per clone (CONTRIBUTING.md)
 ├─ .github/                   # CI, PR title and Privacy workflows; the PR template
 ├─ CLAUDE.md                  # about 40 lines: where things are, build and test, the non-negotiable rules
-└─ .claude/                   # settings.json with hooks; the decision, slice and write-docs skills. Point-Free's skills join with TCA
+└─ .claude/                   # settings.json with hooks; the decision, slice, write-docs and retro skills. Point-Free's skills join with TCA
 ```
 
 - **Heavy dependencies stay out of features.** Features see Inference and ModelDelivery only through Domain’s witnesses, so they never compile MLX, Core AI or GRDB. That keeps builds and previews fast, and fast narrow builds are what make agent loops cheap.

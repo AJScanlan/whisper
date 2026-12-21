@@ -18,6 +18,7 @@ One file per decision that has real alternatives and lasting consequences. Every
 | [012](012-feature-domain-boundary.md) | Features own their TCA clients; Domain owns the snapshots | Accepted (D-35, D-36) |
 | [013](013-domain-live-configuration.md) | The app configures Domain with a store location and a model | Accepted (D-37) |
 | [014](014-skip-macro-validation.md) | CI runs package macros, trusting pinned revisions | Accepted (D-38) |
+| [015](015-session-retro.md) | A retro after each session, promoting findings on repeat | Accepted (D-39) |
 
 ## Writing one
 

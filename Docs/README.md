@@ -1,6 +1,6 @@
 # Docs
 
-The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.17, migrated from the original project doc on 16 December 2026.
+The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). Version 0.18, migrated from the original project doc on 16 December 2026.
 
 | File | What it holds |
 | --- | --- |
@@ -15,7 +15,6 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 | [ADR/](ADR/README.md) | Architecture decision records 001–015 |
 | [LANDSCAPE.md](LANDSCAPE.md) | Apple's on-device stack, small models, prior art, sources |
 | [V2-EXPLORATION.md](V2-EXPLORATION.md) | What decentralisation means here; experiments E1–E3 |
-| [NAMING.md](NAMING.md) | Brand name research (Q14, still open) |
 
 ## Conventions
 
@@ -30,6 +29,7 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-21 | 0.18 | Pre-public docs pass: deleted NAMING.md, whose shortlist won't be used (Q14 stays open with no candidate); corrected the M0 status in README.md, CLAUDE.md and CHARTER.md; replaced PROCESS.md's stale repo tree with a pointer to `Package.swift`; one answer for where evals run (Q16) in PROCESS.md and ARCHITECTURE.md. |
 | 2026-12-21 | 0.17 | Decided D-39 and accepted ADR-015: a nontrivial session ends with the `/retro` skill, which logs findings locally and promotes them to a repo change only on repeat or high cost, and rewrites the next session's handoff note. PROCESS.md step 8 now covers session and milestone retros. |
 | 2026-12-20 | 0.16 | Decided D-38 and accepted ADR-014: `scripts/ci.sh` runs package macros with `xcodebuild -skipMacroValidation`, relying on the dependency allowlist and pinned revisions instead of Xcode's per-macro trust prompt. ARCHITECTURE.md's Key decisions lists it. Added the `m0/chat-reducer-mirrors-snapshots` slice spec. |
 | 2026-12-20 | 0.15 | Decided D-37 and accepted ADR-013: the app builds Domain's `Conversations` from a Domain-owned configuration (store location, `any LanguageModel`, model identity), with Storage supplying the store's URL and Inference the model. Updated ARCHITECTURE.md's WhisperApp and Storage rows, its diagram and Key decisions, and the part 1 spec's open question. |

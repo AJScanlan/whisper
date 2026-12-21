@@ -141,14 +141,6 @@ Follow `scripts/ci.sh` and `scripts/check-privacy.sh`. After the shebang, a head
 2. what it guarantees or why it exists, citing IDs
 3. how to run it: arguments, environment variables and exit status
 
-```bash
-#!/usr/bin/env bash
-# The every-change gate: format lint, then build and test the whole graph.
-# CI runs this file unchanged, so a green local run predicts a green CI run.
-#
-# Env: CI_DESTINATION overrides the simulator destination.
-```
-
 A function gets a header comment unless it is both short and obvious: what it does, its arguments, what it prints, and what it returns. Inside, the same "why, not what" rule applies. An `echo "--- step"` line is a good place to name a step; the comment under it says why the step exists.
 
 ## Package.swift and config files

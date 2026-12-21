@@ -47,7 +47,7 @@ The plan has no slack: 23 weeks of work fit between 4 January and mid-June only 
 3. App lock (FR-9, SP-13); the privacy cover stays.
 4. Edit-and-branch UI (FR-8); LedgerKit records branches regardless, so only the switcher waits.
 5. Eval suites shrink to two core tasks, summarisation fidelity and refusal behaviour, at 100+ cases each.
-6. Only after all of the above: move the beta date, and say so in the changelog.
+6. Only after all of the above: move the beta date, and log it as a D-id.
 
 Never cut: encryption at rest, backup exclusion, the egress test, hash verification, log redaction or the privacy ledger. These are the product’s claims; without them it is one more local chat app.
 

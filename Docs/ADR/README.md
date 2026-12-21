@@ -19,6 +19,7 @@ One file per decision that has real alternatives and lasting consequences. Every
 | [013](013-domain-live-configuration.md) | The app configures Domain with a store location and a model | Accepted (D-37) |
 | [014](014-skip-macro-validation.md) | CI runs package macros, trusting pinned revisions | Accepted (D-38) |
 | [015](015-session-retro.md) | A retro after each session, promoting findings on repeat | Accepted (D-39) |
+| [016](016-agent-privacy-scan-covers-bash.md) | The agent privacy scan covers Bash | Accepted (D-40) |
 
 ## Writing one
 

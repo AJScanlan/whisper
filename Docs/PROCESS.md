@@ -2,7 +2,7 @@
 
 As of Dec 17, 2026
 
-Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Three parts of this document are decided: `Docs/` as the source of truth (D-31), the CI runner and compiler settings (D-32), and the session retro (D-39). The rest is proposed and has no D-id yet.
+Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Four parts of this document are decided: `Docs/` as the source of truth (D-31), the CI runner and compiler settings (D-32), the session retro (D-39), and when the agent privacy hook runs (D-40). The rest is proposed and has no D-id yet.
 
 ## Evidence
 
@@ -47,7 +47,7 @@ Anything that must happen every time is a hook, a deny rule or a CI check. CLAUD
 | --- | --- | --- |
 | Build, swift-format, unit and property tests, zero warnings | `scripts/ci.sh`, run by the `CI` workflow and locally before a push. Planned: an agent stop hook that runs it before a session ends | Every change |
 | Commit headers and PR titles follow Conventional Commits | `scripts/check-commit-msg.sh`, run by the `commit-msg` git hook and the `PR title` workflow | Every change |
-| Networking only in NetworkEgress, no telemetry SDKs, no public log interpolation (VR-5, D-9, SP-3) | `scripts/check-privacy.sh`: a hook on every Swift file an agent edits, and the `Privacy` workflow on every PR | Every change |
+| Networking only in NetworkEgress, no telemetry SDKs, no public log interpolation (VR-5, D-9, SP-3) | `scripts/check-privacy.sh`: an agent hook after every Edit, Write and Bash call, which scans the edited file or every Swift file the branch changes, and the `Privacy` workflow on every PR, which also self-tests the checker and the hook (D-40) | Every change |
 | Module dependency rules from the Architecture table (NFR-8) | The SwiftPM target graph, SwiftPM's import check on package targets, and an import allowlist for WhisperApp, all in `scripts/ci.sh` (ADR-010) | Every change |
 | Dependency allowlist: fail if `Package.resolved` gains an unapproved package (D-9) | `scripts/check-dependencies.sh` in `scripts/ci.sh`: every committed `Package.resolved` must equal `scripts/dependency-allowlist.txt`, the Xcode project may not add remote packages, and `swift build` resolves only from the committed file. `guard-files.sh` also asks before an agent edits either file | Every change |
 | `PrivacyInfo.xcprivacy` and entitlements unchanged unless the PR says so | Planned CI diff check. Today `guard-files.sh` asks before an agent edits either file; neither file exists yet | Every change |
@@ -78,7 +78,7 @@ whisper/
 ├─ Tests/                     # DomainTests today; a test target per module as each gains code
 ├─ EvalSuite/                 # planned for M1: Evaluations + Swift Testing; datasets as JSON; own test plan, not in CI
 ├─ Docs/                      # charter, requirements, architecture, decisions; ADR/ and specs/ inside
-├─ scripts/                   # ci.sh, check-commit-msg.sh, check-privacy.sh and its self-test
+├─ scripts/                   # ci.sh, check-commit-msg.sh, check-privacy.sh, and self-tests for it and its agent hook
 ├─ .githooks/                 # commit-msg, turned on per clone (CONTRIBUTING.md)
 ├─ .github/                   # CI, PR title and Privacy workflows; the PR template
 ├─ CLAUDE.md                  # about 40 lines: where things are, build and test, the non-negotiable rules

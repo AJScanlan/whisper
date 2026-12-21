@@ -99,6 +99,10 @@ let package = Package(
             ],
             swiftSettings: mainActor
         ),
+
+        // Storage's location tests work on temporary directories, so they need
+        // nothing but Storage.
+        .testTarget(name: "StorageTests", dependencies: ["Storage"], swiftSettings: strict),
     ],
     swiftLanguageModes: [.v6]
 )

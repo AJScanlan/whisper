@@ -21,6 +21,7 @@ extension Conversations {
         /// Which model this is, recorded with every reply it writes.
         public var modelIdentity: ModelIdentity
 
+        /// Creates a configuration from the store, the model and its identity.
         public init(store: StoreLocation, model: any LanguageModel, modelIdentity: ModelIdentity) {
             self.store = store
             self.model = model
@@ -42,13 +43,14 @@ extension Conversations {
         /// Who provides the model, such as "apple".
         public var provider: String
         /// The model's name within that provider.
-        public var model: String
+        public var name: String
         /// The model's version, or nil when the provider doesn't report one.
         public var version: String?
 
-        public init(provider: String, model: String, version: String? = nil) {
+        /// Creates an identity; `version` is nil when the provider reports none.
+        public init(provider: String, name: String, version: String? = nil) {
             self.provider = provider
-            self.model = model
+            self.name = name
             self.version = version
         }
     }
@@ -68,6 +70,6 @@ extension PersistenceConfiguration {
 
 extension ModelDescriptor {
     init(_ identity: Conversations.ModelIdentity) {
-        self.init(provider: identity.provider, model: identity.model, version: identity.version)
+        self.init(provider: identity.provider, model: identity.name, version: identity.version)
     }
 }

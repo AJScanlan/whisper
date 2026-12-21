@@ -11,7 +11,7 @@ struct ConversationStoreLocationTests {
         let base = try temporaryBase()
         defer { remove(base) }
 
-        let url = try ConversationStoreLocation.url(under: base)
+        let url = try ConversationStoreLocation.prepareURL(under: base)
 
         #expect(path(url) == path(base.appending(path: "Conversations").appending(path: "store.sqlite")))
         #expect(isDirectory(url.deletingLastPathComponent()))
@@ -23,7 +23,7 @@ struct ConversationStoreLocationTests {
         let base = try temporaryBase()
         defer { remove(base) }
 
-        let url = try ConversationStoreLocation.url(under: base)
+        let url = try ConversationStoreLocation.prepareURL(under: base)
 
         #expect(try isExcludedFromBackup(url.deletingLastPathComponent()))
     }
@@ -31,7 +31,7 @@ struct ConversationStoreLocationTests {
     @Test func askingAgainIsStableAndReexcludes() throws {
         let base = try temporaryBase()
         defer { remove(base) }
-        let first = try ConversationStoreLocation.url(under: base)
+        let first = try ConversationStoreLocation.prepareURL(under: base)
         var directory = first.deletingLastPathComponent()
         var values = URLResourceValues()
         values.isExcludedFromBackup = false
@@ -39,14 +39,14 @@ struct ConversationStoreLocationTests {
         // Precondition: the exclusion really is gone before asking again.
         try #require(try !isExcludedFromBackup(directory))
 
-        let second = try ConversationStoreLocation.url(under: base)
+        let second = try ConversationStoreLocation.prepareURL(under: base)
 
         #expect(second == first)
         #expect(try isExcludedFromBackup(directory))
     }
 
     @Test func defaultBaseIsApplicationSupport() throws {
-        let url = try ConversationStoreLocation.url()
+        let url = try ConversationStoreLocation.prepareURL()
 
         let expected = URL.applicationSupportDirectory.appending(path: "Conversations")
         #expect(path(url.deletingLastPathComponent()) == path(expected))

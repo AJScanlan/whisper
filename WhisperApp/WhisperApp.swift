@@ -25,12 +25,12 @@ struct WhisperApp: App {
 
     private static func openConversations() throws -> Conversations {
         try Conversations(
-            Conversations.Configuration(
-                store: .file(ConversationStoreLocation.url()),
+            configuration: Conversations.Configuration(
+                store: .file(ConversationStoreLocation.prepareURL()),
                 model: SystemModel.model,
                 modelIdentity: Conversations.ModelIdentity(
                     provider: SystemModel.provider,
-                    model: SystemModel.name,
+                    name: SystemModel.name,
                     version: SystemModel.version
                 )
             )

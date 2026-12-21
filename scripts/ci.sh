@@ -7,11 +7,14 @@
 # through DEVELOPER_DIR (D-32).
 #
 # Env: CI_DESTINATION overrides the simulator destination.
+#      CI_TEST_DIAGNOSTICS=on-failure collects simulator diagnostics when a
+#      test fails (default: never).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 destination=${CI_DESTINATION:-"platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0"}
+test_diagnostics=${CI_TEST_DIAGNOSTICS:-never}
 
 xcodebuild -version
 
@@ -77,7 +80,10 @@ echo "--- build and test"
 # in Package.resolved are what decide which macro code runs (D-38). So
 # xcodebuild may only build those revisions: it resolves from the root
 # Package.resolved and fails, rather than resolving afresh, if that file
-# can't satisfy Package.swift.
+# can't satisfy Package.swift. On a failing test, xcodebuild's default
+# collects diagnostics from the simulator, which on a local simulator can
+# hang until it times out after 600 s; the failures are already in the
+# result bundle, so the gate skips that step.
 xcodebuild \
     -skipMacroValidation \
     -onlyUsePackageVersionsFromResolvedFile \
@@ -87,5 +93,6 @@ xcodebuild \
     -destination "$destination" \
     -derivedDataPath .build/xcode \
     -quiet \
+    -collect-test-diagnostics "$test_diagnostics" \
     CODE_SIGNING_ALLOWED=NO \
     test

@@ -89,13 +89,15 @@ let package = Package(
             swiftSettings: strict
         ),
 
-        // Reducer tests stub ChatClient, so they need no store or model.
+        // Reducer tests stub ChatClient. The live client's test runs a real
+        // in-memory store, so it needs Understudy's scripted model (VR-1).
         .testTarget(
             name: "ChatFeatureTests",
             dependencies: [
                 "ChatFeature",
                 "Domain",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Understudy", package: "LedgerKit"),
             ],
             swiftSettings: mainActor
         ),
@@ -103,6 +105,9 @@ let package = Package(
         // Storage's location tests work on temporary directories, so they need
         // nothing but Storage.
         .testTarget(name: "StorageTests", dependencies: ["Storage"], swiftSettings: strict),
+
+        // The system model's identity needs nothing but Inference.
+        .testTarget(name: "InferenceTests", dependencies: ["Inference"], swiftSettings: strict),
     ],
     swiftLanguageModes: [.v6]
 )

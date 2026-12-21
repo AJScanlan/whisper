@@ -25,9 +25,9 @@ public struct Chat {
         }
     }
 
-    public enum Action: BindableAction {
-        case binding(BindingAction<State>)
+    public enum Action {
         case conversationCreated(ConversationSnapshot.ID)
+        case draftChanged(String)
         case sendButtonTapped
         case sendFailed(draft: String)
         case snapshotReceived(ConversationSnapshot)
@@ -39,14 +39,14 @@ public struct Chat {
     public init() {}
 
     public var body: some Reducer<State, Action> {
-        BindingReducer()
         Reduce { state, action in
             switch action {
-            case .binding:
-                return .none
-
             case .conversationCreated(let conversation):
                 state.conversation = conversation
+                return .none
+
+            case .draftChanged(let draft):
+                state.draft = draft
                 return .none
 
             case .sendButtonTapped:

@@ -6,8 +6,8 @@ import Domain
 /// so no LedgerKit type reaches the reducer (D-36).
 ///
 /// The test value fails any test that calls an endpoint it didn't override.
-/// The live value wraps a `Conversations` that the app's composition root
-/// supplies; it lands with the app wiring (#13, slice C).
+/// The live value, `live(_:)`, wraps a `Conversations` that the app's
+/// composition root supplies.
 @DependencyClient
 nonisolated public struct ChatClient: Sendable {
     /// Creates an empty conversation.
@@ -20,6 +20,17 @@ nonisolated public struct ChatClient: Sendable {
     /// The conversation's snapshots: its current state first, then one per change.
     public var snapshots:
         @Sendable (_ conversation: ConversationSnapshot.ID) async throws -> AsyncStream<ConversationSnapshot>
+}
+
+extension ChatClient {
+    /// A client whose endpoints forward to `conversations`.
+    public static func live(_ conversations: Conversations) -> ChatClient {
+        ChatClient(
+            createConversation: { try await conversations.createConversation() },
+            send: { text, conversation in try await conversations.send(text, in: conversation) },
+            snapshots: { conversation in try await conversations.snapshots(of: conversation) }
+        )
+    }
 }
 
 extension ChatClient: TestDependencyKey {

@@ -44,6 +44,16 @@ struct ChatTests {
         #expect(snapshotsRequested.value == [x])
     }
 
+    @Test func typingUpdatesDraft() async {
+        // No ChatClient endpoint is overridden: typing must not reach the client.
+        let store = TestStore(initialState: Chat.State()) {
+            Chat()
+        }
+
+        await store.send(.draftChanged("hel")) { $0.draft = "hel" }
+        await store.send(.draftChanged("hello")) { $0.draft = "hello" }
+    }
+
     @Test func sendClearsDraftAndCallsClient() async {
         let sent = LockIsolated<[Sent]>([])
         let store = TestStore(initialState: Chat.State(conversation: x, draft: "hello")) {

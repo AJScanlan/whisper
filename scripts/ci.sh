@@ -55,9 +55,9 @@ fi
 echo "--- app imports"
 # WhisperApp is an Xcode target, so the SwiftPM check above can't see it, and
 # xcodebuild links anything a product pulls in transitively. ARCHITECTURE.md
-# allows the app Feature modules only; widen this list when it starts wiring
-# Storage and the live witnesses.
-allowed_app_imports="SwiftUI ChatFeature LibraryFeature ModelsFeature SettingsFeature"
+# allows the app the Feature modules, plus Domain, Storage and Inference for
+# wiring the composition root only (D-37).
+allowed_app_imports="SwiftUI ChatFeature LibraryFeature ModelsFeature SettingsFeature Domain Storage Inference"
 forbidden=0
 while IFS=: read -r file line module; do
     case " $allowed_app_imports " in

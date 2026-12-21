@@ -11,3 +11,4 @@ Half-page specs, one per slice of work. Each one is the contract that the tests,
 | M0 | [ChatFeature's reducer mirrors a conversation through ChatClient](m0/chat-reducer-mirrors-snapshots.md) | Done |
 | M0 | [Domain opens Conversations from a public configuration](m0/domain-opens-configured-conversations.md) | Done |
 | M0 | [Storage gives the conversation store a backup-excluded location](m0/storage-locates-conversation-store.md) | Done |
+| M0 | [The app chats through a live conversation store](m0/app-chats-through-live-conversations.md) | Done |

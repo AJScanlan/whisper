@@ -11,13 +11,24 @@ public actor Conversations {
     private let store: ConversationStore
     private let driver: any GenerationDriving
 
-    /// Tests reach the scripted model through this initializer.
-    ///
-    /// TODO(#13): a public initializer with a real store and model witness
-    /// comes with part 2's live `ChatClient`.
+    /// Tests that need a driver other than `GenerationDriver`, such as
+    /// `SteppedDriver`, reach the store through this initializer.
     init(store: ConversationStore, driver: some GenerationDriving) {
         self.store = store
         self.driver = driver
+    }
+
+    /// Opens the store the configuration names and answers with its model.
+    ///
+    /// - Throws: if the store can't be opened.
+    public init(_ configuration: Configuration) throws {
+        self.init(
+            store: try ConversationStore(persistence: PersistenceConfiguration(configuration.store)),
+            driver: GenerationDriver(
+                model: configuration.model,
+                descriptor: ModelDescriptor(configuration.modelIdentity)
+            )
+        )
     }
 
     /// Creates an empty conversation.

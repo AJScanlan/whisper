@@ -25,10 +25,11 @@ nonisolated public struct ChatClient: Sendable {
 extension ChatClient {
     /// A client whose endpoints forward to `conversations`.
     public static func live(_ conversations: Conversations) -> ChatClient {
-        // Red until slice C2's implementation lands
-        // (Docs/specs/m0/app-chats-through-live-conversations.md): every
-        // endpoint is unimplemented, so calling one fails the test.
-        ChatClient()
+        ChatClient(
+            createConversation: { try await conversations.createConversation() },
+            send: { text, conversation in try await conversations.send(text, in: conversation) },
+            snapshots: { conversation in try await conversations.snapshots(of: conversation) }
+        )
     }
 }
 

@@ -11,6 +11,9 @@
 		5A0000000000000000000201 /* LibraryFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000101 /* LibraryFeature */; };
 		5A0000000000000000000202 /* ModelsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000102 /* ModelsFeature */; };
 		5A0000000000000000000203 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000103 /* SettingsFeature */; };
+		5A0000000000000000000204 /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000104 /* Domain */; };
+		5A0000000000000000000205 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000105 /* Storage */; };
+		5A0000000000000000000206 /* Inference in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000106 /* Inference */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +37,9 @@
 				5A0000000000000000000201 /* LibraryFeature in Frameworks */,
 				5A0000000000000000000202 /* ModelsFeature in Frameworks */,
 				5A0000000000000000000203 /* SettingsFeature in Frameworks */,
+				5A0000000000000000000204 /* Domain in Frameworks */,
+				5A0000000000000000000205 /* Storage in Frameworks */,
+				5A0000000000000000000206 /* Inference in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,6 +86,9 @@
 				5A0000000000000000000101 /* LibraryFeature */,
 				5A0000000000000000000102 /* ModelsFeature */,
 				5A0000000000000000000103 /* SettingsFeature */,
+				5A0000000000000000000104 /* Domain */,
+				5A0000000000000000000105 /* Storage */,
+				5A0000000000000000000106 /* Inference */,
 			);
 			productName = WhisperApp;
 			productReference = 5A0000000000000000000004 /* Whisper.app */;
@@ -292,6 +301,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5A0000000000000000000010 /* XCLocalSwiftPackageReference "." */;
 			productName = SettingsFeature;
+		};
+		5A0000000000000000000104 /* Domain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A0000000000000000000010 /* XCLocalSwiftPackageReference "." */;
+			productName = Domain;
+		};
+		5A0000000000000000000105 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A0000000000000000000010 /* XCLocalSwiftPackageReference "." */;
+			productName = Storage;
+		};
+		5A0000000000000000000106 /* Inference */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A0000000000000000000010 /* XCLocalSwiftPackageReference "." */;
+			productName = Inference;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

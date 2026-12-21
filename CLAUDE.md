@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Whisper is an iPhone chat app for on-device models in which the user is the only party who can read a conversation. It is a learning project built like a production app. The M0 skeleton exists: every module is a placeholder target, and the app shows one placeholder screen.
+Whisper is an iPhone chat app for on-device models in which the user is the only party who can read a conversation. It is a learning project built like a production app. It is in M0: the app chats with the system model through LedgerKit, and most modules are still placeholder targets.
 
 ## Where things are
 

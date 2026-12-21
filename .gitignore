@@ -64,3 +64,6 @@ fastlane/test_output
 # Local Xcode state for the root package
 .swiftpm/
 DerivedData/
+
+# Python bytecode from skill scripts
+__pycache__/

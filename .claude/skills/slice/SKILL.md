@@ -51,7 +51,7 @@ The spec is **Ready** only if every acceptance check is executable as written an
 
 ## 5. Keep the index
 
-On first use, create `Docs/specs/README.md` with a one-line purpose and a table: Milestone | Slice | Status. Add a `specs/` row to the file table in `Docs/README.md`. After that, add a row to the specs index for each new spec, and keep its Status in step with the spec.
+Add a row to `Docs/specs/README.md` for each new spec, and keep its Status in step with the spec.
 
 ## 6. Hand off
 

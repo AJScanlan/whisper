@@ -11,7 +11,6 @@ Whisper is a learning project built like a production app: an iPhone chat app fo
 - **v1**: on device only. No accounts, no telemetry, no tools that talk to the network. Every privacy claim ships with a check anyone can run.
 - **v2**: read "decentralisation" as a **user-owned edge**: your own Mac as an inference node, plus end-to-end encrypted sync of the event log between your devices. Inference on strangers' hardware is out because it breaks the privacy goal.
 - **Top risks**: scope creep, Apple's system model changing with every OS release with no version pinning, and 4K–8K context windows.
-- **Now**: milestone M0 ([ROADMAP.md](ROADMAP.md)). The repo (private until the M0 gate), CI and ADRs 001–009 are in place. Still to come: the TCA and LedgerKit skeleton, LedgerKit 0.2 and a threat model review.
 
 ## Vision and framing
 
@@ -21,7 +20,7 @@ Who it is for, in priority order:
 
 1. **You, as the learner.** The primary customer. Whisper exists to build depth in edge AI, verification and privacy engineering.
 2. **Privacy-conscious iPhone users** who want an assistant for sensitive topics (health, legal, money, relationships) and accept small-model quality in exchange.
-3. **iOS engineers** reading the code as a reference for on-device AI, event sourcing and verifiable privacy, if the repo is public.
+3. **iOS engineers** reading the code as a reference for on-device AI, event sourcing and verifiable privacy.
 
 Pushback on the framing:
 

@@ -6,8 +6,8 @@ import Foundation
 /// applied in one place, before anything opens the store.
 public enum ConversationStoreLocation {
 
-    /// The store's file URL, `store.sqlite` inside a `Conversations` directory
-    /// under `base`.
+    /// Prepares the store's directory and returns the store's file URL,
+    /// `store.sqlite` inside a `Conversations` directory under `base`.
     ///
     /// Creates the directory if it is missing and marks it excluded from
     /// backups, every time, so an exclusion lost in a copy or restore comes
@@ -15,8 +15,9 @@ public enum ConversationStoreLocation {
     ///
     /// - Parameter base: The directory to put the store under. The app's
     ///   Application Support unless a test passes another.
+    /// - Returns: The file URL for LedgerKit to open.
     /// - Throws: if the directory can't be created or excluded.
-    public static func url(under base: URL = .applicationSupportDirectory) throws -> URL {
+    public static func prepareURL(under base: URL = .applicationSupportDirectory) throws -> URL {
         var directory = base.appending(path: "Conversations", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 

@@ -82,7 +82,7 @@ Usual places:
 - the ADRs
 - CLAUDE.md, and CONTRIBUTING.md for process decisions
 
-For each hit, rewrite the text to match the new decision and cite the D-id. When a whole passage is now history but still useful, keep it and add a note, as NAMING.md does: `> **Superseded in part (D-30):** ...`. Don't edit a doc that already agrees just to add a citation.
+For each hit, rewrite the text to match the new decision and cite the D-id. When a whole passage is now history but still useful, keep it and add a note, as ADR-002 does: `> **Superseded in part (D-34):** ...`. Don't edit a doc that already agrees just to add a citation.
 
 ## 7. Log it and verify
 

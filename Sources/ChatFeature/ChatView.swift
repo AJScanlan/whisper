@@ -44,6 +44,7 @@ public struct ChatView: View {
 /// Shown in place of the chat screen when Whisper can't open its
 /// conversations. It names no cause, so no error text reaches the screen.
 public struct ChatUnavailableView: View {
+    /// Creates the view.
     public init() {}
 
     public var body: some View {

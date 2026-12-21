@@ -62,6 +62,6 @@ The common failure is mixing jobs. Argument in a reference table makes it hard t
 
 - **Change docs in the same change as the code.** Before you finish a code change, search `Docs/`, README.md, CONTRIBUTING.md and CLAUDE.md for the names, commands and paths you changed.
 - **A doc that disagrees with DECISIONS.md is stale.** If your change caused the disagreement, fix it in the same PR (CLAUDE.md). If it was already stale, report it to the user instead (SKILL.md, "Fix what your change breaks").
-- **Delete what is wrong** rather than marking it obsolete. Git keeps the history. The exception is reasoning worth keeping, which gets a superseded note, as NAMING.md does: `> **Superseded in part (D-30):** ...`
+- **Delete what is wrong** rather than marking it obsolete. Git keeps the history. The exception is reasoning worth keeping, which gets a superseded note, as ADR-002 does: `> **Superseded in part (D-34):** ...`
 - **Describe what exists.** Planned work is labelled as planned and names its milestone or Q-id. Don't describe a design as built.
 - **Say when a doc is partial.** "This covers the M0 modules only" is better than silence, because the reader then knows to look elsewhere.

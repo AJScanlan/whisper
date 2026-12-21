@@ -136,7 +136,7 @@ Deterministic layers get proofs and tests; the model gets measured. The layers, 
 | Device integration | Real models, memory, thermals, time to first token | XCTest metrics, Instruments | Nightly or per milestone |
 | Evaluations | Quality per task, per model, per OS version | Evaluations framework, stored baselines, regression thresholds | Per model change and every OS beta |
 
-Open risk: evaluations against the system model need Apple Intelligence, which hosted CI runners probably lack. Plan for a self-hosted Mac or a device on your desk (credence 70%).
+Evaluations against the system model need Apple Intelligence, so they run on a self-hosted Mac from M1 (Q16).
 
 ## Observability without telemetry
 

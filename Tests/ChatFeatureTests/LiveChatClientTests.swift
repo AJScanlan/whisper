@@ -12,11 +12,12 @@ struct LiveChatClientTests {
 
     @Test func liveClientRoundTripsAScriptedReply() async throws {
         let conversations = try Conversations(
-            Conversations.Configuration(
-                store: .inMemory,
-                model: ScriptedLanguageModel(script: "hi there"),
-                modelIdentity: Conversations.ModelIdentity(provider: "understudy", model: "scripted")
-            )
+            configuration:
+                Conversations.Configuration(
+                    store: .inMemory,
+                    model: ScriptedLanguageModel(script: "hi there"),
+                    modelIdentity: Conversations.ModelIdentity(provider: "understudy", name: "scripted")
+                )
         )
         let client = ChatClient.live(conversations)
 

@@ -17,11 +17,13 @@ public enum ConversationStoreLocation {
     ///   Application Support unless a test passes another.
     /// - Throws: if the directory can't be created or excluded.
     public static func url(under base: URL = .applicationSupportDirectory) throws -> URL {
-        // Red until slice C1's implementation lands
-        // (Docs/specs/m0/storage-locates-conversation-store.md).
-        throw NotImplemented()
+        var directory = base.appending(path: "Conversations", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
+
+        return directory.appending(path: "store.sqlite", directoryHint: .notDirectory)
     }
 }
-
-/// Thrown by `url(under:)` until it is implemented.
-struct NotImplemented: Error {}

@@ -1,7 +1,7 @@
 # Storage gives the conversation store a backup-excluded location
 
 - **Milestone**: M0, deliverable it moves: "TCA + LedgerKit skeleton with Understudy's `ScriptedLanguageModel`" (#13 part 2, slice C1. C2 wires Inference, the app and `ChatClient.live` onto this URL; C3, the store's file-protection class, waits for a decision)
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: SP-2, T1, A4, D-15, Q5, D-37, ADR-013, ADR-003
 
 ## Behaviour
@@ -15,11 +15,11 @@
 
 All but the last run in a new `StorageTests` target, against a new temporary base directory per test unless the test says otherwise.
 
-- [ ] `StorageTests/storeURLIsInsideConversationsDirectory`: the returned URL is `<base>/Conversations/store.sqlite`, the directory exists, and no file exists at the URL.
-- [ ] `StorageTests/storeDirectoryIsExcludedFromBackup`: the directory's `isExcludedFromBackup` resource value is `true`.
-- [ ] `StorageTests/askingAgainIsStableAndReexcludes`: clear the directory's exclusion, then ask again. The URL is the same, nothing throws, and the exclusion is `true` again.
-- [ ] `StorageTests/defaultBaseIsApplicationSupport`: with no base given, the URL's directory is `URL.applicationSupportDirectory/Conversations`.
-- [ ] `scripts/ci.sh` exits 0. The scheme runs StorageTests, and the import check shows Storage imports Foundation only.
+- [x] `StorageTests/storeURLIsInsideConversationsDirectory`: the returned URL is `<base>/Conversations/store.sqlite`, the directory exists, and no file exists at the URL.
+- [x] `StorageTests/storeDirectoryIsExcludedFromBackup`: the directory's `isExcludedFromBackup` resource value is `true`.
+- [x] `StorageTests/askingAgainIsStableAndReexcludes`: clear the directory's exclusion, then ask again. The URL is the same, nothing throws, and the exclusion is `true` again.
+- [x] `StorageTests/defaultBaseIsApplicationSupport`: with no base given, the URL's directory is `URL.applicationSupportDirectory/Conversations`.
+- [x] `scripts/ci.sh` exits 0. The scheme runs StorageTests, and the import check shows Storage imports Foundation only.
 
 ## Out of scope
 

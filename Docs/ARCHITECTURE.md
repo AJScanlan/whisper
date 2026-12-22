@@ -59,7 +59,7 @@ If Apple-hosted Background Assets prove reliable, NetworkEgress ships empty: the
 
 ## Key decisions
 
-Each design choice is a D-id in [DECISIONS.md](DECISIONS.md), and each one with real alternatives has an ADR in the [ADR index](ADR/README.md) (D-40).
+Each design choice is a D-id in [DECISIONS.md](DECISIONS.md), and each one with real alternatives has an ADR in the [ADR index](ADR/README.md) (D-41).
 
 ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
 

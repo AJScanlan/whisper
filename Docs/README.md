@@ -1,6 +1,6 @@
 # Docs
 
-The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). It was migrated from the original project doc on 16 December 2026; `git log -- Docs` holds its history (D-40).
+The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) hold the how. This folder is the single source of truth (D-31). It was migrated from the original project doc on 16 December 2026; `git log -- Docs` holds its history (D-41).
 
 | File | What it holds |
 | --- | --- |
@@ -24,4 +24,3 @@ The why and what of Whisper. Code, scripts, hooks and [CLAUDE.md](../CLAUDE.md) 
 - **Evidence tier**: A = primary source (Apple docs, specs, code); B = reputable secondary (benchmarks, talks, maintainer posts); C = anecdote or inference.
 - **Sources**: claims about the outside world link to a source, either where they appear or in [LANDSCAPE.md](LANDSCAPE.md#sources).
 - **Diagrams are Mermaid**, so they diff and render on GitHub.
-

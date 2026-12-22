@@ -21,7 +21,7 @@ public actor Conversations {
     /// Opens the store the configuration names and answers with its model.
     ///
     /// - Throws: if the store can't be opened.
-    public init(_ configuration: Configuration) throws {
+    public init(configuration: Configuration) throws {
         self.init(
             store: try ConversationStore(persistence: PersistenceConfiguration(configuration.store)),
             driver: GenerationDriver(
@@ -54,7 +54,7 @@ public actor Conversations {
     /// the call is never missed. The stream runs until its consumer stops
     /// iterating.
     ///
-    /// - Throws: LedgerKit's unknown-conversation error if it doesn't exist.
+    /// - Throws: if the conversation doesn't exist.
     public func snapshots(
         of conversation: ConversationSnapshot.ID
     ) async throws -> AsyncStream<ConversationSnapshot> {

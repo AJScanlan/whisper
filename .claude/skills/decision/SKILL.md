@@ -66,7 +66,7 @@ Leave its Status as it was.
    - **Context:** cite FR, NFR, SP, VR, A and T IDs.
    - **Alternatives:** what was rejected, and why.
    - **Revisit if:** concrete evidence, not "if things change".
-4. Add a row to the index table in `Docs/ADR/README.md`. It is the only list of ADRs (D-40).
+4. Add a row to the index table in `Docs/ADR/README.md`. It is the only list of ADRs (D-41).
 5. If it supersedes an older ADR, don't edit the old one's decision. Set the old header to `Superseded by ADR-NNN`, and set its status in the index to match.
 
 ## 6. Sweep for stale docs
@@ -85,7 +85,7 @@ For each hit, rewrite the text to match the new decision and cite the D-id. When
 
 ## 7. Verify
 
-Run `ledger.sh check` again. It must pass before you report the work as done. There is no changelog to update: the commit and the D-row are the record (D-40).
+Run `ledger.sh check` again. It must pass before you report the work as done. There is no changelog to update: the commit and the D-row are the record (D-41).
 
 ## 8. Report
 

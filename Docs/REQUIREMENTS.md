@@ -44,7 +44,7 @@ Budgets marked "set in M1" are measured on real devices before they become pass/
 
 | ID | Requirement | MASVS | Priority |
 | --- | --- | --- | --- |
-| SP-1 | Encrypt conversation payloads with a per-conversation key (AES-GCM, CryptoKit); wrap those keys with a master key held in the Keychain, this-device-only, when-unlocked | STORAGE-1, CRYPTO-1, CRYPTO-2 | Must |
+| SP-1 | Encrypt event records, snapshots and titles with a per-conversation key (AES-GCM, CryptoKit); wrap those keys with a master key held in the Keychain, this-device-only, when-unlocked; rotate the master key when a conversation is deleted (D-43) | STORAGE-1, CRYPTO-1, CRYPTO-2 | Must |
 | SP-2 | Use complete file protection wherever background work allows; exclude the store from backups | STORAGE-1 | Must |
 | SP-3 | No conversation content in logs, crash reports, notifications, Spotlight, Handoff or widgets; redact logs by default | STORAGE-2, PRIVACY-1 | Must |
 | SP-4 | Privacy cover in the app switcher; pasteboard writes are local-only and expire | PLATFORM-3, STORAGE-2 | Must |

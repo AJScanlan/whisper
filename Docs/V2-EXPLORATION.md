@@ -35,9 +35,9 @@ E1 doubles as hands-on learning of `LanguageModelExecutor`; E2 is the natural ho
 Each item costs little in v1 and a migration later.
 
 1. Globally unique event IDs (UUIDv7) on every event, and a schema version on every row. LedgerKit 0.1.0 has both.
-2. One writer per log until LedgerKit's v0.3 sync design adds device IDs, per-device sequence numbers and hybrid logical clock timestamps. Then a store migration can backfill them exactly, and ordering never depends on the wall clock (D-34, ADR-011).
+2. One writer per log until LedgerKit's v0.3 sync design adds device IDs, per-device sequence numbers and hybrid logical clock timestamps. Then a store migration can backfill them exactly, though it needs the conversation keys to read each timestamp (D-43), and ordering never depends on the wall clock (D-34, ADR-011).
 3. A key ID on every payload, and a key hierarchy that can re-wrap the master key for another device. v1 keeps keys this-device-only; v2 must decide between iCloud Keychain sync and explicit device-to-device key exchange.
-4. Envelopes readable without decryption, so a sync layer never needs keys.
+4. Conversation ID, sequence number and key ID readable without decryption, so a sync layer can route events without keys. Event IDs and timestamps are encrypted (D-43).
 5. Inference only through `LanguageModel`, so a remote node is just another conformer.
 6. Idempotent projections: applying the same event twice changes nothing.
 7. No singletons holding conversation state; everything replays from the log.

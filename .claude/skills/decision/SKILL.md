@@ -66,16 +66,15 @@ Leave its Status as it was.
    - **Context:** cite FR, NFR, SP, VR, A and T IDs.
    - **Alternatives:** what was rejected, and why.
    - **Revisit if:** concrete evidence, not "if things change".
-4. Add a row to the index table in `Docs/ADR/README.md`. Update the "records 001–NNN" range in `Docs/README.md`.
-5. If it is an architecture decision, add a row to the "Key decisions" table in `Docs/ARCHITECTURE.md`, which links each ADR with its credence and main alternative.
-6. If it supersedes an older ADR, don't edit the old one's decision. Set the old header to `Superseded by ADR-NNN`, and set its status in the index to match.
+4. Add a row to the index table in `Docs/ADR/README.md`. It is the only list of ADRs (D-41).
+5. If it supersedes an older ADR, don't edit the old one's decision. Set the old header to `Superseded by ADR-NNN`, and set its status in the index to match.
 
 ## 6. Sweep for stale docs
 
 Any doc that now disagrees with the ledger is stale, and CLAUDE.md requires fixing it in the same change. Run `ledger.sh refs` on every superseded D-id, the answered Q-id and any replaced ADR. Then search for the substance too (`rg -n "Hugging Face" Docs CLAUDE.md`), because many docs state a position without citing its ID. In a test run, superseding D-21's fallback found its restatements in CHARTER, LANDSCAPE and Q8's answer cell only that way. Other rows of DECISIONS.md count: an answered question can restate the old position.
 
 Usual places:
-- ARCHITECTURE (modules, Key decisions)
+- ARCHITECTURE (modules, TCA and LedgerKit boundary)
 - ROADMAP (milestones, cut list)
 - REQUIREMENTS
 - THREAT-MODEL (mitigations, residual risks)
@@ -84,11 +83,9 @@ Usual places:
 
 For each hit, rewrite the text to match the new decision and cite the D-id. When a whole passage is now history but still useful, keep it and add a note, as ADR-002 does: `> **Superseded in part (D-34):** ...`. Don't edit a doc that already agrees just to add a citation.
 
-## 7. Log it and verify
+## 7. Verify
 
-- Add a row to the changelog in `Docs/README.md`. Use the next minor version, and name the IDs it logged, as the existing rows do. If this branch already added a row, extend that row instead.
-- Update the version in that file's opening paragraph.
-- Run `ledger.sh check` again. It must pass before you report the work as done.
+Run `ledger.sh check` again. It must pass before you report the work as done. There is no changelog to update: the commit and the D-row are the record (D-41).
 
 ## 8. Report
 

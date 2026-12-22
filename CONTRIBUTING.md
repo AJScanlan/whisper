@@ -69,7 +69,7 @@ Refs: D-26, ADR-003
 
 ## Build and test
 
-Run `scripts/ci.sh` before you push. It is exactly what the `CI` workflow runs: `swift-format lint --strict`, a dependency check that fails unless every resolved package is on `scripts/dependency-allowlist.txt`, an import check that fails on any module dependency `Package.swift` doesn't declare, an allowlist of the app target's imports, then build and test the `Whisper` scheme through `Whisper.xcworkspace`, with warnings as errors. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
+Run `scripts/ci.sh` before you push. It is exactly what the `CI` workflow runs, and its comments say what each step checks; [PROCESS.md's Gates](Docs/PROCESS.md#gates) says why. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
 
 ## Agent hooks
 

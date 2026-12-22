@@ -59,25 +59,7 @@ If Apple-hosted Background Assets prove reliable, NetworkEgress ships empty: the
 
 ## Key decisions
 
-Each row has an ADR in [`ADR/`](ADR/README.md); rows backed by a decided D-id are Accepted, the rest Proposed. Credence is my probability that the recommendation survives v1.
-
-| ADR | Decision | Recommendation | Credence | Main alternative and why not |
-| --- | --- | --- | --- | --- |
-| [001](ADR/001-inference-abstraction.md) | Inference abstraction | Foundation Models `LanguageModel` and `LanguageModelSession` for every backend | 90% | A custom protocol over llama.cpp or MLX: redundant since WWDC26 |
-| [002](ADR/002-state-model.md) | State model | Event sourcing through LedgerKit; projections for the UI and for session transcripts | 80% | SwiftData models as the source of truth: simpler, but loses provenance, branching and sync-readiness |
-| [003](ADR/003-persistence.md) | Persistence | LedgerKit’s SQLite store (GRDB) with CryptoKit AES-GCM payload encryption under per-conversation keys, complete file protection and secure delete; no SQLCipher (D-26) | 60% | SQLCipher whole-database encryption: hides envelope metadata too, but needs a forked GRDB manifest and does not shred per conversation. The search index must hold ciphertext or live under the same keys |
-| [004](ADR/004-deletion.md) | Deletion | Crypto-shredding: destroy the conversation key, delete its derived rows (search index, title, summaries) with secure\_delete on, then compact (D-8) | 75% | Tombstones plus compaction alone leave recoverable plaintext until compaction runs |
-| [005](ADR/005-ui-architecture.md) | UI architecture | The Composable Architecture (decided, D-17); reducers hold UI state only | Decided | Plain SwiftUI with Observation: less ceremony, but no exhaustive TestStore |
-| [006](ADR/006-model-delivery.md) | Model delivery | Apple-hosted Background Assets for the one curated model, gated by an M1 spike; Hugging Face as disclosed fallback (D-21) | 65% | Hugging Face downloads leak IP address and model choice to a third party; an own CDN means running a server |
-| [007](ADR/007-output-rendering.md) | Output rendering | Native `AttributedString` Markdown; no web views; no remote loads | 85% | A web-view renderer: richer, but a script and exfiltration surface |
-| [008](ADR/008-telemetry.md) | Telemetry | None; MetricKit stays on device; diagnostics export only on request | 85% | Opt-in privacy-preserving analytics |
-| [009](ADR/009-minimum-os.md) | Minimum OS | iOS 27 | 85% | iOS 26 with a custom abstraction for open models |
-| [010](ADR/010-ci-and-compiler-settings.md) | CI and compiler settings | GitHub's hosted `xcode-27` runner pinned to Xcode 27.0; Swift 6 with warnings as errors; `MainActor` by default in UI modules only (D-32) | 75% | A self-hosted Mac now: free and fast, but once the repo is public a fork's pull request could run code on it |
-| [011](ADR/011-sync-envelope-timing.md) | Sync envelope timing | Device ID, per-device sequence and HLC timestamp wait for LedgerKit's v0.3 sync design; logs keep one writer so a store migration backfills them exactly (D-34) | 75% | All three in LedgerKit 0.2: no migration, but shapes fixed before a sync design, and a stable device ID that outlives deletion |
-| [012](ADR/012-feature-domain-boundary.md) | Feature and Domain boundary | Each feature declares its TCA client over a plain async Domain API; Domain yields its own `Sendable` snapshots, never LedgerKit types (D-35, D-36) | 80% | One client in Domain over swift-dependencies, re-exporting LedgerKit's `Conversation`: less code, but Domain gains Point-Free packages and reducers hold LedgerKit types |
-| [013](ADR/013-domain-live-configuration.md) | Domain's live configuration | A Domain-owned configuration: store location from Storage, `any LanguageModel` from Inference, a Domain-owned model identity; WhisperApp wires them (D-37) | 75% | A public LedgerKit import in Domain: less code, but every feature would see LedgerKit |
-| [014](ADR/014-skip-macro-validation.md) | Package macros in CI | `xcodebuild -skipMacroValidation`; the dependency allowlist and the revisions pinned in `Package.resolved` decide which macro code runs (D-38) | 80% | Trusting each macro in Xcode: keeps the fingerprint check, but only on one Mac, so hosted CI fails |
-| [016](ADR/016-agent-privacy-scan-covers-bash.md) | Agent privacy scan | `scripts/check-privacy.sh` as a hook after every Edit, Write and Bash call; after Bash it scans every Swift file the branch changes (D-40) | 80% | A pre-commit git hook: also covers hand edits, but runs only at commit time, and the user decides when to commit |
+Each design choice is a D-id in [DECISIONS.md](DECISIONS.md), and each one with real alternatives has an ADR in the [ADR index](ADR/README.md) (D-41).
 
 ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
 

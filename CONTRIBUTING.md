@@ -63,13 +63,14 @@ Refs: D-43, ADR-018
 ## Pull requests
 
 - One purpose per PR. A refactor needed for a feature goes in its own PR, first.
+- `main` refuses a merge until `fast-checks`, `check-privacy` and `conventional-title` pass (D-44). It does not yet require `build-and-test`, so check that one yourself: if it is red, read the log before you merge.
 - Merge by **squash** only. The PR title becomes the commit header on `main`, so it is held to the commit rules. Commits on the branch can be messy.
 - Fill in [the template](.github/pull_request_template.md). The Privacy section is never deleted.
 - Review your own diff before asking for review.
 
 ## Build and test
 
-Run `scripts/ci.sh` before you push. It is exactly what the `CI` workflow runs, and its comments say what each step checks; [PROCESS.md's Gates](Docs/PROCESS.md#gates) says why. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
+Run `scripts/ci.sh` before you push. The `CI` workflow runs the same script as two jobs, `scripts/ci.sh fast` and `scripts/ci.sh simulator`, and its comments say what each step checks; [PROCESS.md's Gates](Docs/PROCESS.md#gates) says why. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
 
 ## Agent hooks
 

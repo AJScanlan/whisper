@@ -16,7 +16,7 @@ Whisper is an iPhone chat app for on-device models in which the user is the only
 
 ## Build and test
 
-- `scripts/ci.sh` is the every-change gate: lint, the dependency allowlist, the import checks, then build and test on an iOS 27.0 simulator. Comments in the script explain each step. CI runs the same script (D-32).
+- `scripts/ci.sh` is the every-change gate: lint, the dependency allowlist, the import checks, then build and test on an iOS 27.0 simulator. Comments in the script explain each step. `scripts/ci.sh fast` skips the simulator, for a quick check while you work. CI runs the same script (D-32, D-44).
 - Use `xcrun swift-format` and `xcodebuild`, never a bare `swift`: a swiftly toolchain earlier on PATH is older than Xcode's.
 - Warnings are errors in every target. UI modules (Features, DesignSystem, app) default to `MainActor`; the rest are nonisolated.
 - Open `Whisper.xcworkspace`, not the project. Only the workspace runs the package's tests.

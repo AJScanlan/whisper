@@ -2,7 +2,7 @@
 
 As of Dec 21, 2026
 
-Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Four parts of this document are decided: `Docs/` as the source of truth (D-31), the CI runner and compiler settings (D-32), the session retro (D-39), and when the agent privacy hook runs (D-40). The rest is proposed and has no D-id yet.
+Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Four parts of this document are decided: `Docs/` as the source of truth (D-31), the CI runner, compiler settings and required checks (D-32, D-44), the session retro (D-39), and when the agent privacy hook runs (D-40). The rest is proposed and has no D-id yet.
 
 ## Evidence
 
@@ -45,7 +45,7 @@ Anything that must happen every time is a hook, a deny rule or a CI check. CLAUD
 
 | Gate | Enforced by | Runs |
 | --- | --- | --- |
-| Build, swift-format, unit and property tests, zero warnings | `scripts/ci.sh`, run by the `CI` workflow and locally before a push. Planned: an agent stop hook that runs it before a session ends | Every change |
+| Build, swift-format, unit and property tests, zero warnings | `scripts/ci.sh`, run locally before a push and by the `CI` workflow as two jobs: `fast-checks`, which `main` requires, and `build-and-test`, which it does not yet (D-44). Planned: an agent stop hook that runs it before a session ends | Every change |
 | Commit headers and PR titles follow Conventional Commits | `scripts/check-commit-msg.sh`, run by the `commit-msg` git hook and the `PR title` workflow | Every change |
 | Networking only in NetworkEgress, no telemetry SDKs, no public log interpolation (VR-5, D-9, SP-3) | `scripts/check-privacy.sh`: an agent hook after every Edit, Write and Bash call, which scans the edited file or every Swift file the branch changes, and the `Privacy` workflow on every PR, which also self-tests the checker and the hook (D-40) | Every change |
 | Module dependency rules from the Architecture table (NFR-8) | The SwiftPM target graph, SwiftPM's import check on package targets, and an import allowlist for WhisperApp, all in `scripts/ci.sh` (ADR-010) | Every change |

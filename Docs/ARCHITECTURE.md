@@ -48,7 +48,7 @@ The "must not depend on" column is the point: it is what makes the privacy and t
 | Domain | Commands to events, projections, context budgeting, provenance | LedgerKit, and Inference and ModelDelivery through witnesses | UI frameworks, NetworkEgress |
 | Inference | `LanguageModelSession` over every backend; backend registry; measurement hooks | FoundationModels, Core AI, MLX Swift LM | Storage, NetworkEgress |
 | LedgerKit (own repo) | Event log, projections, schema evolution, replay | A storage protocol | Anything Whisper-specific |
-| Storage | Store location, encrypted store, key hierarchy, crypto-shredding, backup exclusion, complete file protection on the store's directory (D-42) | CryptoKit, Security, LedgerKit’s encryption hook (ADR-003) | NetworkEgress |
+| Storage | Store location, encrypted store, key hierarchy, the keyring of wrapped conversation keys (D-43), crypto-shredding, backup exclusion, complete file protection on the store's directory (D-42) | CryptoKit, Security, LedgerKit’s encryption hook (ADR-018) | NetworkEgress |
 | ModelDelivery | Curated catalog, licence metadata, Background Assets, hash checks | BackgroundAssets, CryptoKit, NetworkEgress | Domain, Storage |
 | NetworkEgress | The only networking code; allowlist; records every request for the privacy page | Foundation networking | Everything else |
 | DesignSystem | Components, tokens, accessibility helpers, Markdown renderer with remote loading disabled | SwiftUI | Domain |
@@ -61,7 +61,7 @@ If Apple-hosted Background Assets prove reliable, NetworkEgress ships empty: the
 
 Each design choice is a D-id in [DECISIONS.md](DECISIONS.md), and each one with real alternatives has an ADR in the [ADR index](ADR/README.md) (D-41).
 
-ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27), and ADR-017 on that release's file-protection option (D-42). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
+ADR-003 and ADR-018 depend on the encryption hook added in LedgerKit 0.2 during M0 (D-27), and ADR-017 on that release's file-protection option (D-42). [GRDB 7.10 added SQLCipher support through Swift Package Manager](https://forums.swift.org/t/grdb-v7-10-0-android-linux-windows-and-sqlcipher-swiftpm/84754), though it still needs a forked manifest.
 
 **TCA and LedgerKit boundary.** LedgerKit is the only source of truth for conversation history. Domain maps LedgerKit's projection to its own `Sendable` snapshot types, such as `ConversationSnapshot`, and yields them as an `AsyncStream`, so no LedgerKit type reaches a Feature module (D-36). Each feature reads those snapshots and sends commands through its own TCA dependency client, such as ChatFeature's `ChatClient`, whose live value wraps the plain async Domain API; Domain depends on no TCA package (D-35). Reducer state mirrors only what the screen shows. TCA's exhaustive `TestStore` then pins down the deterministic UI core, which suits principle 3.
 
@@ -69,7 +69,7 @@ ADR-003 depends on the encryption hook added in LedgerKit 0.2 during M0 (D-27), 
 
 Events record facts; everything else is derived. LedgerKit owns the event schema (D-14), so this section describes the log that LedgerKit 0.1.0 writes, then what Whisper still needs from it. Every event kind is wire format forever, which makes the schema the most expensive thing to change later.
 
-**Envelope on every event** (0.1.0): event ID (UUIDv7), conversation ID, a per-conversation sequence number, and a timestamp. The sequence number is the only order; the timestamp is for display. Payloads are plaintext JSON until LedgerKit 0.2 adds the encryption hook (D-26, D-27).
+**Envelope on every event** (0.1.0): event ID (UUIDv7), conversation ID, a per-conversation sequence number, and a timestamp. The sequence number is the only order; the timestamp is for display. Payloads are plaintext JSON until LedgerKit 0.2 adds the encryption hook (D-26, D-27). The hook then encrypts the event ID and timestamp along with the payload (D-43).
 
 | Event | Payload | Why it exists |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Events record facts; everything else is derived. LedgerKit owns the event schema
 **Still needed from the log.** Each of these is planned, not built:
 
 - A compaction event: summary, covered range, summariser model. LedgerKit 0.2 (D-27), for FR-6.
-- Payload encryption under per-conversation keys, a key ID on each event, and crypto-shredding. LedgerKit 0.2 (D-26, D-27); deletion follows D-8.
+- Encryption of event records, snapshots and titles under per-conversation keys, a key ID beside each, and crypto-shredding. LedgerKit 0.2 (D-26, D-27, D-43); deletion follows D-8 and ADR-018.
 - A file-protection option, so the store opens under `complete` instead of LedgerKit's `completeUntilFirstUserAuthentication` floor. LedgerKit 0.2 (D-42, ADR-017).
 - Fuller provenance for FR-7: OS build, settings and a hash of the context sent. `generationStarted` records only the requested model. Where the rest lives is not yet decided.
 - Envelope fields for v2 sync: device ID, per-device sequence number and a hybrid logical clock timestamp ([V2-EXPLORATION.md](V2-EXPLORATION.md)). LedgerKit's v0.3 sync design adds them, not 0.2 (D-34, ADR-011). Until then every log has one writer, so a store migration that adds envelope columns can backfill them exactly. The schema version is not missing: LedgerKit 0.1.0 writes it in a column on every row.

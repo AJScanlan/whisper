@@ -18,9 +18,9 @@ Derived data is as sensitive as the conversation it came from; metadata is nearl
 | Asset | Sensitivity | Where it lives |
 | --- | --- | --- |
 | Conversation content: prompts, replies, attachments | Highest | Event log, encrypted per conversation |
-| Derived content: summaries, search index, titles | Highest, same as content | Inside the encrypted database |
-| Metadata: when, how often, how long, which model | High: reveals patterns | Event envelopes; OS logs if careless |
-| Keys: master key and conversation keys | Critical | Keychain, this-device-only |
+| Derived content: summaries, search index, titles | Highest, same as content | Encrypted under the same keys as content, or the master key |
+| Metadata: when, how often, how long, which model | High: reveals patterns | Plaintext columns in the store; OS logs if careless |
+| Keys: master key and conversation keys | Critical | Master key in the Keychain, this-device-only; conversation keys wrapped in Storage's keyring file (D-43) |
 | Model choice and downloads | Medium: hints at interests | Download host; on-device catalog |
 | Model weights | High: tampered weights behave like hostile code | App container, verified by hash |
 
@@ -47,11 +47,11 @@ Each threat names its category and the requirement that answers it. A threat wit
 | ID | Threat | Category | Mitigation | Requirement |
 | --- | --- | --- | --- | --- |
 | T1 | History read from an iCloud Backup | LINDDUN data disclosure | Exclude the store from backups | SP-2 |
-| T2 | Deleted conversation recovered from free pages or an old export | LINDDUN data disclosure | Crypto-shredding plus secure delete | SP-1, ADR-004 |
+| T2 | Deleted conversation recovered from free pages or an old export | LINDDUN data disclosure | Crypto-shredding with master-key rotation, plus secure delete | SP-1, ADR-004, ADR-018 |
 | T3 | Keyboard extension logs prompts | STRIDE information disclosure | Block extensions by default | SP-5 |
 | T4 | App-switcher snapshot shows a sensitive reply | STRIDE information disclosure | Privacy cover when the app resigns active | SP-4 |
 | T5 | Content leaks through logs or crash reports | STRIDE information disclosure | Private log interpolation; no content on crash paths | SP-3 |
-| T6 | Usage patterns revealed by metadata | LINDDUN detecting, linking | Metadata inside the encrypted database; no telemetry | SP-1, ADR-008 |
+| T6 | Usage patterns revealed by metadata | LINDDUN detecting, linking | Event kinds and timestamps encrypted (D-43); the rest under complete file protection; no telemetry | SP-1, SP-2, ADR-008 |
 | T7 | Rendered Markdown fetches an attacker URL that carries data | STRIDE information disclosure | Native renderer with no remote loads | SP-8 |
 | T8 | Injected instructions trigger a tool that leaks data | STRIDE elevation of privilege | No outbound tools; local read-only tools | SP-9 |
 | T9 | Tampered model weights | STRIDE tampering | Hash verification against the catalog | SP-7 |
@@ -72,4 +72,5 @@ These stay after every mitigation. Say them plainly on the public privacy page.
 - **Screen recording and shoulder-surfing** are only partly mitigated by the privacy cover.
 - **Apple learns which asset packs a device downloads.** Accepted for v1.
 - **Exported files** leave Whisper's protection. Full exports are encrypted by default; single-conversation Markdown exports are plaintext by design.
-- **Deleted conversations leave metadata.** Event envelopes (event IDs, sequence numbers and timestamps) outlive crypto-shredding unless compaction purges them (D-8).
+- **Deleted conversations leave metadata.** Conversation IDs, sequence numbers, row sizes and the list's dates are not encrypted, so they outlive crypto-shredding until the rows are purged (D-8, D-43).
+- **A deleted Keychain item may be recoverable.** How completely iOS erases one is unverified, and shredding depends on it for the old master key (ADR-018).

@@ -21,6 +21,7 @@ One file per decision that has real alternatives and lasting consequences. Every
 | [015](015-session-retro.md) | A retro after each session, promoting findings on repeat | Accepted (D-39) |
 | [016](016-agent-privacy-scan-covers-bash.md) | The agent privacy scan covers Bash | Accepted (D-40) |
 | [017](017-store-file-protection.md) | The conversation store uses complete file protection | Accepted (D-42) |
+| [018](018-conversation-key-lifecycle.md) | Conversation keys are wrapped, and deleting one rotates the master key | Accepted (D-43) |
 
 ## Writing one
 

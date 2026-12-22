@@ -44,9 +44,9 @@ feat(storage)!: encrypt event payloads per conversation
 Payloads were plaintext under file protection only. Each conversation
 now has its own CryptoKit key, so deleting the key shreds its events.
 
-BREAKING CHANGE: stores from before this change are not readable; the
-migration re-encrypts them on first launch.
-Refs: D-26, ADR-003
+BREAKING CHANGE: stores from before this change can't be opened. Delete
+the app's development store; there is no conversion.
+Refs: D-43, ADR-018
 ```
 
 **Enforcement:** `scripts/check-commit-msg.sh` is the only definition of these rules.

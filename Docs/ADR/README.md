@@ -20,6 +20,7 @@ One file per decision that has real alternatives and lasting consequences. Every
 | [014](014-skip-macro-validation.md) | CI runs package macros, trusting pinned revisions | Accepted (D-38) |
 | [015](015-session-retro.md) | A retro after each session, promoting findings on repeat | Accepted (D-39) |
 | [016](016-agent-privacy-scan-covers-bash.md) | The agent privacy scan covers Bash | Accepted (D-40) |
+| [017](017-store-file-protection.md) | The conversation store uses complete file protection | Accepted (D-42) |
 
 ## Writing one
 

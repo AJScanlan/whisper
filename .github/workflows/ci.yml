@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # Pinned to the Xcode used locally (27.0, 27A266a), not the image's
       # default, so warnings can't differ between a laptop and CI. Bump both
@@ -31,9 +31,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Slow runners have needed over 19 minutes. This limit is below the job's
-      # because a timed-out step fails and the upload below still runs, while a
-      # timed-out job is cancelled.
+      # Runner image 20261216.0451 stays overloaded once a simulator boots
+      # (actions/runner-images#15553), so runs need over 19 minutes. This limit
+      # is well below the job's because a timed-out step fails and the upload
+      # below still runs, while a timed-out job is cancelled. An overloaded
+      # runner has taken 6 minutes to stop the step.
       - name: Lint, build and test
         timeout-minutes: 25
         run: scripts/ci.sh

@@ -31,6 +31,8 @@ Collect these from the conversation, and ask the user only for what is missing:
 - **What it touches:** a Q-id it answers, D-ids it supersedes in whole or in part, and the requirement, threat or ADR IDs involved.
 - **Alternatives.** Were there real ones, with lasting consequences? If so, it needs an ADR (step 5). Docs/ADR/README.md: "One file per decision that has real alternatives and lasting consequences."
 
+**Before you ask the user to accept a Proposed decision**, run step 6's searches without editing any other doc. Tell them what acceptance would change, and what it would make harder. A cost found after they accept is one they never got to weigh. When D-43 was accepted, the sweep that followed found that it made v2 sync harder.
+
 ## 3. Write the row
 
 Get the IDs from `ledger.sh next`, never by reading the table. Insert the row **at the top** of the decision log, right under the header separator, because the log is newest first. Use today's date as `YYYY-MM-DD`. Keep the house style: short, plain, decision first.

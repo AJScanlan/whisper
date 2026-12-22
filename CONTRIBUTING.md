@@ -69,6 +69,8 @@ Refs: D-43, ADR-018
 
 ## Build and test
 
+You need Xcode 27.0, the version CI pins (D-32), and its iOS 27.0 simulator runtime. A different Xcode can report different warnings, and warnings fail the build. If you have several, select 27.0 with `xcode-select` or `DEVELOPER_DIR`. The tests run on an iPhone 18 Pro simulator unless you set `CI_DESTINATION`, which the header of `scripts/ci.sh` describes.
+
 Run `scripts/ci.sh` before you push. It is exactly what the `CI` workflow runs, and its comments say what each step checks; [PROCESS.md's Gates](Docs/PROCESS.md#gates) says why. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
 
 ## Agent hooks

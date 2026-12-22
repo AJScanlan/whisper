@@ -32,6 +32,7 @@ struct ChatTests {
                 return stream
             }
         }
+        store.timeout = effectTimeout
 
         await store.send(.task)
         await store.receive(\.conversationCreated) { $0.conversation = x }
@@ -63,6 +64,7 @@ struct ChatTests {
                 sent.withValue { $0.append(Sent(text: text, conversation: conversation)) }
             }
         }
+        store.timeout = effectTimeout
 
         await store.send(.sendButtonTapped) { $0.draft = "" }
         await store.finish()
@@ -86,6 +88,7 @@ struct ChatTests {
         } withDependencies: {
             $0.chatClient.send = { _, _ in throw NotRecorded() }
         }
+        store.timeout = effectTimeout
 
         await store.send(.sendButtonTapped) { $0.draft = "" }
         await store.receive(\.sendFailed) { $0.draft = "hello" }
@@ -105,6 +108,7 @@ struct ChatTests {
                 return stream
             }
         }
+        store.timeout = effectTimeout
 
         let task = await store.send(.task)
         await store.receive(\.conversationCreated) { $0.conversation = x }
@@ -119,6 +123,14 @@ struct ChatTests {
 }
 
 // MARK: - Fixtures
+
+/// How long a store waits for an effect, in place of TCA's default of 1 second.
+///
+/// An overloaded CI runner can take over a second to run an effect that isn't
+/// stuck. A passing test is no slower, because each wait ends when the effect
+/// delivers. Keep this below the suite's time limit, so a stuck effect fails
+/// with TCA's message naming what it waited for.
+private let effectTimeout = Duration.seconds(20)
 
 // Nonisolated, unlike the rest of this MainActor target, because the stub
 // endpoints are @Sendable closures that run off the main actor.

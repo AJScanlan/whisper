@@ -92,7 +92,7 @@ struct ChatTests {
     }
 
     @Test func cancellingTaskEndsSubscription() async {
-        let terminated = LockIsolated(false)
+        let (terminations, termination) = AsyncStream<Void>.makeStream()
         let store = TestStore(initialState: Chat.State()) {
             Chat()
         } withDependencies: {
@@ -100,7 +100,7 @@ struct ChatTests {
             $0.chatClient.snapshots = { _ in
                 // Never finishes on its own: only cancellation ends it.
                 let (stream, continuation) = AsyncStream<ConversationSnapshot>.makeStream()
-                continuation.onTermination = { _ in terminated.setValue(true) }
+                continuation.onTermination = { _ in termination.yield() }
                 continuation.yield(ConversationSnapshot(id: x, messages: []))
                 return stream
             }
@@ -111,7 +111,10 @@ struct ChatTests {
         await store.receive(\.snapshotReceived)
         await task.cancel()
 
-        #expect(terminated.value)
+        // TestStore's cancel returns before the effect has finished, so wait
+        // for the stream to end. If it never does, the time limit fails the test.
+        var ended = terminations.makeAsyncIterator()
+        #expect(await ended.next() != nil)
     }
 }
 

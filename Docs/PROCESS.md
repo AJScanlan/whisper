@@ -32,7 +32,15 @@ At 6–8 hours a week there are 2–3 focused sessions, so the unit of work is o
 2. **Record decisions.** Any slice that settles a design choice adds a D-id row to [DECISIONS.md](DECISIONS.md). If there were real alternatives, it also adds a short ADR in [`Docs/ADR/`](ADR/README.md) that cites the D-id.
 3. **Write the tests first.** Exhaustive `TestStore` tests for reducers, with dependencies stubbed through `swift-dependencies` and `ScriptedLanguageModel`. You write or review them.
 4. **The agent implements** on a short-lived branch, against the slice spec, until the local gates pass.
-5. **Review.** You review every diff that touches Storage, LedgerKit, key handling, ModelDelivery, NetworkEgress or entitlements. An agent reviewer checks everything else against the spec, told to skip style. Any change that weakens a test gets a human look.
+5. **Review.** You review every diff that touches Storage, LedgerKit, key handling, ModelDelivery, NetworkEgress or entitlements. Any change that weakens a test gets a human look. The read-only [`slice-reviewer`](../.claude/agents/slice-reviewer.md) agent checks every slice's diff against its spec and skips style. Its report never replaces your review. Run it when the local gates pass, before you mark the PR ready. It can't run git, so save the diff first, from the repo root:
+
+   ```bash
+   mkdir -p .build && cp "$(git rev-parse --git-path index)" .build/slice-review.index &&
+     GIT_INDEX_FILE=.build/slice-review.index git add -N . &&
+     GIT_INDEX_FILE=.build/slice-review.index git diff --merge-base origin/main > .build/slice-review.diff
+   ```
+
+   This covers committed, uncommitted and untracked files since the branch left `origin/main`. It works on a copy of the index, so your staging area doesn't change. Then ask Claude to run `slice-reviewer`, with the absolute paths of the spec and `.build/slice-review.diff`.
 6. **Merge to trunk** through a self-PR, so CI and review run every time.
 7. **Run evals** when instructions, model, sampling or context-budget logic change, and before every milestone gate. Commit the summary so trends live in git.
 8. **Retros.** A nontrivial session ends with `/retro` (D-39, ADR-015). It reviews that session from its transcript and challenges one practice where the evidence points at it. It logs findings to `retro-findings.md` in the agent's local memory, and rewrites the handoff note for the next session. A finding becomes a proposed change only when it repeats, or when it was costly and the fix is cheap. **Milestone retro, 15 minutes:** estimate against actual, the eval trend, and the findings log. A repeated mistake becomes a skill or a hook, not another CLAUDE.md line.

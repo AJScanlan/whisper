@@ -1,6 +1,6 @@
 # Process and structure
 
-As of Dec 21, 2026
+As of Dec 22, 2026
 
 Whisper runs two loops with separate gates. **Building with AI** (agents write the code) is controlled by deterministic checks that pass or fail on every change. **Building an AI product** (the feature is stochastic) is controlled by evals, run on a Mac with Apple Intelligence on their own cadence. Work moves in one vertical slice per session, each with a definition of done an agent can execute, and the privacy rules are enforced as checks, not prose. Four parts of this document are decided: `Docs/` as the source of truth (D-31), the CI runner, compiler settings and required checks (D-32, D-44), the session retro (D-39), and when the agent privacy hook runs (D-40). The rest is proposed and has no D-id yet.
 
@@ -29,7 +29,7 @@ Tier 1 is measured, tier 2 is primary vendor documentation (authoritative on how
 At 6–8 hours a week there are 2–3 focused sessions, so the unit of work is one vertical slice per session. `Docs/` holds why and what; code, scripts, hooks and CLAUDE.md hold how. Both live in the repo because agents read the repo (D-31).
 
 1. **Spec the slice.** Half a page in `Docs/specs/<milestone>/<slice>.md`: behaviour, acceptance checks and eval impact. If you can’t write the check, the slice isn’t ready.
-2. **Record decisions.** Any slice that settles a design choice adds a short ADR in [`Docs/ADR/`](ADR/README.md), cross-referenced to its D-id in [DECISIONS.md](DECISIONS.md).
+2. **Record decisions.** Any slice that settles a design choice adds a D-id row to [DECISIONS.md](DECISIONS.md). If there were real alternatives, it also adds a short ADR in [`Docs/ADR/`](ADR/README.md) that cites the D-id.
 3. **Write the tests first.** Exhaustive `TestStore` tests for reducers, with dependencies stubbed through `swift-dependencies` and `ScriptedLanguageModel`. You write or review them.
 4. **The agent implements** on a short-lived branch, against the slice spec, until the local gates pass.
 5. **Review.** You review every diff that touches Storage, LedgerKit, key handling, ModelDelivery, NetworkEgress or entitlements. An agent reviewer checks everything else against the spec, told to skip style. Any change that weakens a test gets a human look.
@@ -62,7 +62,7 @@ Whisper is a thin Xcode app plus one local Swift package with a target per modul
 
 - **Heavy dependencies stay out of features.** Features see Inference and ModelDelivery only through Domain’s witnesses, so they never compile MLX, Core AI or GRDB. That keeps builds and previews fast, and fast narrow builds are what make agent loops cheap.
 - **EvalSuite is separate** because it is slow, stochastic and needs the on-device model. It never blocks the every-change gates.
-- **LedgerKit stays in its own repo**, pinned by version. While M0 absorbs LedgerKit 0.2 (D-27), use a local path dependency, then pin the tag at the M0 gate.
+- **LedgerKit stays in its own repo**, and `Package.swift` pins a released version. Once LedgerKit 0.2 is tagged (D-27), Whisper moves to it in a PR of its own.
 
 ## Tooling choices
 

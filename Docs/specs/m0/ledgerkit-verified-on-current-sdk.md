@@ -10,7 +10,7 @@ The work is in AJScanlan/LedgerKit.
 
 - LedgerKit's suite passes on the 27.3 SDK. Today it fails two tests: the SDK moved, and `Transcript.Entry` gained a `data` case in 27.2.
 - LedgerKit ignores `data` entries, and SPEC.md and a test both say so.
-- Every pull request runs CI again, on the newest Xcode the runner has. GitHub disabled the workflow for inactivity after 7 December 2026, so PRs 1 to 7 merged with no checks. It was re-enabled on 27 December. The last run chose Xcode 27.0 because of D72's open defect.
+- Every pull request runs CI again, on the newest Xcode the runner has. GitHub disabled the workflow for inactivity after 7 December 2026, so six PRs merged with no checks. It was re-enabled on 27 December. The last run chose Xcode 27.0 because of D72's open defect.
 
 ## Acceptance checks
 

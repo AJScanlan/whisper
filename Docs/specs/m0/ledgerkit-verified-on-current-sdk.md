@@ -1,7 +1,7 @@
 # LedgerKit is green on Xcode 27.3, locally and in CI
 
 - **Milestone**: M0, gate item it moves: "LedgerKit 0.2 tagged with encrypted payloads and a compaction event, with its own tests green" (the "verified against the current SDK" deliverable)
-- **Status**: Ready
+- **Status**: Done
 - **Refs**: D-27, D-45; LedgerKit SPEC §7.1, N11; M9-PLAN D72
 
 ## Behaviour
@@ -14,13 +14,13 @@ The work is in AJScanlan/LedgerKit.
 
 ## Acceptance checks
 
-- [ ] `DriverPipelineTests/dataEntriesAreIgnored`: a `data` entry in a response produces no tool record and leaves the reply's text unchanged. It runs on the iOS 27.3 simulator, and reports skipped on older systems.
-- [ ] `AppleErrorSurfaceTests/consumedDeclarationsAreStable`: passes with `data` in the `Transcript.Entry` manifest, beside a comment that cites the SPEC amendment.
-- [ ] `AppleErrorSurfaceTests/sdkBuildIsPinned`: passes against `26C57`. This line changes last, after the steps in LedgerKit's TOOLCHAIN.md, "When the SDK moves".
-- [ ] `xcrun swift test` exits 0, and so does `LEDGERKIT_DEVICE=1 xcrun swift test`, with only the Private Cloud Compute, `LEDGERKIT_DEEP` and `LEDGERKIT_RECORD` tests skipped, plus `dataEntriesAreIgnored` on a Mac older than macOS 27.2.
-- [ ] `xcodebuild test` on the LedgerKit scheme exits 0 on an iOS 27.0 and an iOS 27.3 simulator.
-- [ ] `gh workflow list -R AJScanlan/LedgerKit` shows `CI` as active, and both of its jobs pass on this slice's pull request.
-- [ ] That run's log prints `build 26C57`, on a runner image that also holds Xcode 27.0. This proves the D72 fix.
+- [x] `DriverPipelineTests/dataEntriesAreIgnored`: a `data` entry in a response produces no tool record and leaves the reply's text unchanged. It runs on the iOS 27.3 simulator, and on 27.2 in CI. It reports skipped on systems older than 27.2.
+- [x] `AppleErrorSurfaceTests/consumedDeclarationsAreStable`: passes with `data` in the `Transcript.Entry` manifest, beside a comment that cites the SPEC amendment.
+- [x] `AppleErrorSurfaceTests/sdkBuildIsPinned`: passes against `26C57`. This line changes last, after the steps in LedgerKit's TOOLCHAIN.md, "When the SDK moves".
+- [x] `xcrun swift test` exits 0, and so does `LEDGERKIT_DEVICE=1 xcrun swift test`, with only the Private Cloud Compute, `LEDGERKIT_DEEP` and `LEDGERKIT_RECORD` tests skipped, plus `dataEntriesAreIgnored` on a Mac older than macOS 27.2.
+- [x] `xcodebuild test` on the LedgerKit scheme exits 0 on an iOS 27.0 and an iOS 27.3 simulator.
+- [x] `gh workflow list -R AJScanlan/LedgerKit` shows `CI` as active, and both of its jobs pass on this slice's pull request.
+- [x] That run's log prints `build 26C57`, on a runner image that also holds Xcode 27.0. This proves the D72 fix.
 
 ## Out of scope
 
@@ -30,7 +30,7 @@ The work is in AJScanlan/LedgerKit.
 
 ## Modules and privacy
 
-- **Touches**: LedgerKit's tests, `ci.yml` and `SPEC.md`. No library source, and no Whisper module.
+- **Touches**: LedgerKit's tests, CI workflow and scripts, `SPEC.md` and `TOOLCHAIN.md`. No library source, and no Whisper module.
 - **Privacy**: none.
 
 ## Eval impact

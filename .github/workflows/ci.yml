@@ -11,48 +11,56 @@ on:
 permissions:
   contents: read
 
-# macOS minutes cost 10x on a private repo: a new push to a PR cancels its
-# old run. Each commit on main gets its own group, so none is cancelled or
+# The self-hosted runner takes one job at a time: a new push to a PR cancels
+# its old run. Each commit on main gets its own group, so none is cancelled or
 # dropped from the queue, and every commit there gets a run.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 env:
-  # Pinned to the Xcode used locally (27.0, 27A266a), not the image's
-  # default, so warnings can't differ between a laptop and CI. Bump both
-  # together.
-  DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
+  # Pinned to the Xcode used locally (27.3, 27C47), not a default, so warnings
+  # can't differ between a laptop and CI. Bump both together. This is the
+  # hosted image's name for it; the self-hosted Mac has a symlink
+  # (CONTRIBUTING.md, Set up the CI runner).
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
 
-# Two jobs, because the hosted runner is only unreliable once a simulator
-# boots. The ruleset on main requires checks by job name (D-44), so renaming
-# a job here means changing the ruleset too.
+# Two jobs, so a simulator problem doesn't hide a lint or import failure. The
+# ruleset on main requires checks by job name (D-44), so renaming a job here
+# means changing the ruleset too.
+#
+# runs-on sends AJScanlan's jobs from this repo to the self-hosted Mac, and
+# the rest, such as a fork's pull request, to GitHub's hosted runner (D-45).
+# This is routing, not protection: a pull request can change this file. The
+# Mac refuses untrusted jobs itself, with scripts/check-runner-job.sh.
+# caffeinate keeps an idle Mac awake until the script ends.
 jobs:
   fast-checks:
-    runs-on: xcode-27
+    runs-on: ${{ github.actor == 'AJScanlan' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'whisper-mac' || 'xcode-27' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Lint, allowlist and import checks
-        run: scripts/ci.sh fast
+        run: caffeinate -i scripts/ci.sh fast
 
   build-and-test:
-    runs-on: xcode-27
+    runs-on: ${{ github.actor == 'AJScanlan' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'whisper-mac' || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Runner image 20261216.0451 stays overloaded once a simulator boots
-      # (actions/runner-images#15553), so runs need over 19 minutes. This limit
-      # is well below the job's because a timed-out step fails and the upload
-      # below still runs, while a timed-out job is cancelled. An overloaded
-      # runner has taken 6 minutes to stop the step.
+      # The limits are sized for the hosted runner, whose image 20261216.0451
+      # stays overloaded once a simulator boots (actions/runner-images#15553),
+      # so runs there need over 19 minutes. This limit is well below the job's
+      # because a timed-out step fails and the upload below still runs, while a
+      # timed-out job is cancelled. An overloaded runner has taken 6 minutes to
+      # stop the step.
       - name: Build and test
         timeout-minutes: 25
-        run: scripts/ci.sh simulator
+        run: caffeinate -i scripts/ci.sh simulator
       # ci.sh runs xcodebuild with -quiet, so the log names a failing test but
       # not the assertion. The result bundle has both. Anyone signed in to
       # GitHub can download it, so tests use synthetic conversations only.

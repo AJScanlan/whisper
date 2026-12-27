@@ -146,7 +146,7 @@ These steps make a Mac the self-hosted runner for the `CI` workflow. [ADR-019](D
 Check the runner before you rely on it:
 
 - Re-run a `CI` job. Its "Set up runner" step says `This Mac accepted the job.` If that step is missing, stop the runner: the job check isn't connected, and nothing on the Mac refuses a job.
-- Prove a refusal. Install a copy of the check with `owner` set to another name, then push a branch whose `CI` job has a step with `if: always()`. The job must fail without running that step. Install the real check again afterwards.
+- Prove a refusal. Install a copy of the check with `owner` set to another name, then re-run a pull request's `build-and-test` job. It must fail in seconds, with every step after "Set up runner" still pending, including "Keep the test results", which is marked `if: failure()`. GitHub shows no log or reason for a refused job, because the check kills the process that sends them. Install the real check again afterwards: until then the Mac refuses every job.
 
 Keep it safe:
 

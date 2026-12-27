@@ -63,16 +63,99 @@ Refs: D-43, ADR-018
 ## Pull requests
 
 - One purpose per PR. A refactor needed for a feature goes in its own PR, first.
-- `main` refuses a merge until `fast-checks`, `check-privacy` and `conventional-title` pass (D-44). It does not yet require `build-and-test`, so check that one yourself: if it is red, read the log before you merge.
+- `main` refuses a merge until `fast-checks`, `check-privacy` and `conventional-title` pass (D-44). It does not yet require `build-and-test` (D-45), so check that one yourself: if it is red, read the log before you merge.
+- If a `CI` job stays queued, the self-hosted Mac is asleep, off or signed out. The job starts when the runner is back, and GitHub drops it after 24 hours.
 - Merge by **squash** only. The PR title becomes the commit header on `main`, so it is held to the commit rules. Commits on the branch can be messy.
 - Fill in [the template](.github/pull_request_template.md). The Privacy section is never deleted.
 - Review your own diff before asking for review.
 
 ## Build and test
 
-You need Xcode 27.0, the version CI pins (D-32), and its iOS 27.0 simulator runtime. A different Xcode can report different warnings, and warnings fail the build. If you have several, select 27.0 with `xcode-select` or `DEVELOPER_DIR`. The tests run on an iPhone 18 Pro simulator unless you set `CI_DESTINATION`, which the header of `scripts/ci.sh` describes.
+You need Xcode 27.3, the version CI pins (D-45), and the iOS 27.0 simulator runtime, the oldest iOS the app supports (D-10). Xcode 27.3 doesn't include that runtime: add it in Xcode's Settings, under Components. A different Xcode can report different warnings, and warnings fail the build. If you have several, select 27.3 with `xcode-select` or `DEVELOPER_DIR`. The tests run on an iPhone 18 Pro simulator unless you set `CI_DESTINATION`, which the header of `scripts/ci.sh` describes.
 
 Run `scripts/ci.sh` before you push. The `CI` workflow runs the same script as two jobs, `scripts/ci.sh fast` and `scripts/ci.sh simulator`, and its comments say what each step checks; [PROCESS.md's Gates](Docs/PROCESS.md#gates) says why. Fix formatting with `xcrun swift-format format -i --recursive Sources Tests WhisperApp Package.swift`.
+
+## Set up the CI runner
+
+These steps make a Mac the self-hosted runner for the `CI` workflow. [ADR-019](Docs/ADR/019-self-hosted-ci-runner.md) says why each limit exists. Do them in order: the limits come before the runner is registered. You need an admin account on the Mac and on the repo.
+
+1. In the repo's settings, under Actions, General, set "Approval for running fork pull request workflows from contributors" to **Require approval for all external contributors**.
+2. Install Xcode 27.3 and the iOS 27.0 simulator runtime. Then finish Xcode's setup for every account, and give it the path that `ci.yml` pins, which is also its path on GitHub's hosted image. If your copy of Xcode has another name, change the first path of the last command.
+
+   ```bash
+   sudo xcode-select -s /Applications/Xcode-27.3.0.app
+   ```
+
+   ```bash
+   sudo xcodebuild -license accept
+   ```
+
+   ```bash
+   sudo xcodebuild -runFirstLaunch
+   ```
+
+   ```bash
+   sudo ln -s /Applications/Xcode-27.3.0.app /Applications/Xcode_27.3.app
+   ```
+
+3. In System Settings, under Users & Groups, add a **Standard** user named `whisper-ci`. Don't sign it in to an Apple Account, GitHub or anything else.
+4. Close your home folder to other accounts. macOS lets every local user in the `staff` group read it by default.
+
+   ```bash
+   chmod 700 ~
+   ```
+
+5. From the root of an up-to-date `main` checkout, install the job check where the runner's account can't change it.
+
+   ```bash
+   sudo install -d -o root -g wheel -m 755 /usr/local/libexec/whisper
+   ```
+
+   ```bash
+   sudo install -o root -g wheel -m 755 scripts/check-runner-job.sh /usr/local/libexec/whisper/
+   ```
+
+6. Switch to the `whisper-ci` account with fast user switching. In the repo's settings, under Actions, Runners, choose New self-hosted runner, macOS, ARM64. In a terminal in the `whisper-ci` account, run the download, checksum and extract commands it shows.
+7. Before you configure the runner, point it at the job check. Run this in the runner's folder.
+
+   ```bash
+   echo 'ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/libexec/whisper/check-runner-job.sh' >> .env
+   ```
+
+   Check that the line is there. If this prints nothing, the Mac refuses no jobs, so don't start the runner.
+
+   ```bash
+   grep ACTIONS_RUNNER_HOOK_JOB_STARTED .env
+   ```
+
+8. Run the `./config.sh` command from the same page, adding `--name whisper-mac --labels whisper-mac`. The page's token expires after an hour. Skip the page's last command, `./run.sh`: it runs only until its terminal closes, and the service in the next step replaces it.
+9. Install and start the runner's service, which also starts each time `whisper-ci` signs in.
+
+   ```bash
+   ./svc.sh install && ./svc.sh start
+   ```
+
+   Then run `./svc.sh status`. Under "Started:", the first item must be a number, the service's process ID. A `-` there means the service is loaded but not running. In that case, or after any change to `.env`, restart it. `start` alone does nothing to a loaded service.
+
+   ```bash
+   ./svc.sh stop && ./svc.sh start
+   ```
+
+10. Switch back to your own account and leave `whisper-ci` signed in. After a restart, sign in to it once.
+
+Check the runner before you rely on it:
+
+- Re-run a `CI` job. Its "Set up runner" step says `This Mac accepted the job.` If that step is missing, stop the runner: the job check isn't connected, and nothing on the Mac refuses a job.
+- Prove a refusal. Install a copy of the check with `owner` set to another name, then re-run a pull request's `build-and-test` job. It must fail in seconds, with every step after "Set up runner" still pending, including "Keep the test results", which is marked `if: failure()`. GitHub shows no log or reason for a refused job, because the check kills the process that sends them. Install the real check again afterwards: until then the Mac refuses every job.
+
+Keep it safe:
+
+- **Never approve a fork's workflow run without reading its diff**, above all `.github/workflows/`, `scripts/` and `Package.swift`.
+- After `scripts/check-runner-job.sh` changes on `main`, repeat step 5.
+- For an Xcode upgrade, install it and add its symlink as in step 2, then change `DEVELOPER_DIR` in `ci.yml` and the version in this file in the same PR.
+- Job logs and test results are public, and they show the Mac's name.
+
+To stop using the runner, run `./svc.sh stop && ./svc.sh uninstall` in its folder, remove it in the repo's Runners settings, and set `runs-on` in `ci.yml` back to `xcode-27`.
 
 ## Agent hooks
 
@@ -84,4 +167,4 @@ Run `scripts/ci.sh` before you push. The `CI` workflow runs the same script as t
 
 A line that must break a privacy rule carries `// privacy-check: allow <rule> <why>`, so a reviewer can grep for every exception.
 
-Hooks see only Claude's own tool calls, so a file changed by hand or by another tool escapes them. The `Privacy` workflow closes that gap. On every pull request and push to `main` it runs two self-tests: `scripts/test-check-privacy.sh` proves the checker still catches known violations, and `scripts/test-check-privacy-hook.sh` proves the hook catches Swift written through Bash, Edit and Write. Then it scans every tracked Swift file.
+Hooks see only Claude's own tool calls, so a file changed by hand or by another tool escapes them. The `Privacy` workflow closes that gap. On every pull request and push to `main` it runs two self-tests for this: `scripts/test-check-privacy.sh` proves the checker still catches known violations, and `scripts/test-check-privacy-hook.sh` proves the hook catches Swift written through Bash, Edit and Write. Then it scans every tracked Swift file.

@@ -5,6 +5,8 @@
 - **Decision log**: D-45
 - **Credence**: 65%
 
+> **Extended (D-46):** the Mac also runs LedgerKit's CI, through a second runner in the same account. The job check covers both repos, and admits LedgerKit's scheduled and manual jobs.
+
 ## Context
 
 The M0 gate needs CI green on every commit, and GitHub's hosted `xcode-27` runner can't deliver that. In the 20 `CI` runs up to 25 December 2026, 11 of 26 jobs were cancelled after about 15 minutes because no hosted runner picked them up. Two more ran out of time on an image that stays overloaded once a simulator boots ([actions/runner-images#15553](https://github.com/actions/runner-images/issues/15553)).

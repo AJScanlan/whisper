@@ -151,11 +151,41 @@ Check the runner before you rely on it:
 Keep it safe:
 
 - **Never approve a fork's workflow run without reading its diff**, above all `.github/workflows/`, `scripts/` and `Package.swift`.
-- After `scripts/check-runner-job.sh` changes on `main`, repeat step 5.
+- After `scripts/check-runner-job.sh` changes on `main`, repeat step 5. Both runners use that one copy.
 - For an Xcode upgrade, install it and add its symlink as in step 2, then change `DEVELOPER_DIR` in `ci.yml` and the version in this file in the same PR.
 - Job logs and test results are public, and they show the Mac's name.
 
-To stop using the runner, run `./svc.sh stop && ./svc.sh uninstall` in its folder, remove it in the repo's Runners settings, and set `runs-on` in `ci.yml` back to `xcode-27`.
+### Add LedgerKit's runner
+
+LedgerKit's CI uses the same Mac (D-46). GitHub registers a runner to one repo, so LedgerKit needs its own, in its own folder. Finish the steps above first.
+
+1. Repeat step 1 in LedgerKit's settings, and step 5 so that the installed check knows LedgerKit.
+2. In the `whisper-ci` account, make the folder. Run the download, checksum and extract commands from LedgerKit's New self-hosted runner page inside it, leaving out the page's own `mkdir`.
+
+   ```bash
+   mkdir ~/actions-runner-ledgerkit && cd ~/actions-runner-ledgerkit
+   ```
+
+3. Repeat steps 7 to 9 in that folder, with `--name ledgerkit-mac --labels ledgerkit-mac`.
+4. Check that this account has an iPhone simulator on iOS 27.0 and one on iOS 27.2 or later. LedgerKit's simulator job fails without both.
+
+   ```bash
+   xcrun simctl list devices available
+   ```
+
+5. Once LedgerKit's `ci.yml` limits `CI_RUNNER` to trusted jobs on its `main`, send those jobs to the Mac. Run this from your own account.
+
+   ```bash
+   gh variable set CI_RUNNER -R AJScanlan/LedgerKit --body ledgerkit-mac
+   ```
+
+6. Re-run a LedgerKit `CI` job and look for `This Mac accepted the job.` in its "Set up runner" step.
+
+To send LedgerKit back to hosted runners, set `CI_RUNNER` to `xcode-27`.
+
+### Remove a runner
+
+To stop using Whisper's runner, run `./svc.sh stop && ./svc.sh uninstall` in its folder, remove it in the repo's Runners settings, and set `runs-on` in `ci.yml` back to `xcode-27`.
 
 ## Agent hooks
 

@@ -14,12 +14,12 @@ The work is in AJScanlan/LedgerKit. It builds the "Physical shape" part of SPEC 
 
 ## Acceptance checks
 
-The first four run in `LedgerKitTests`, in a new `StoreMigrationTests.swift`. They inspect and edit files through the system SQLite library, not through LedgerKit.
+All but the last run in `LedgerKitTests`, in a new `StoreMigrationTests.swift`. They inspect and edit files through the system SQLite library, not through LedgerKit.
 
 - [ ] `StoreMigrationTests/migrationKeepsPlaintextBytes`: a store file written by the `0.1.0` tag, checked in as a fixture, opens with every `events.payload` byte-identical and still of type `text`.
 - [ ] `StoreMigrationTests/migratedStoreReadsTheSame`: each conversation in that file folds to the same state as its corpus fixture in memory, and the conversation list keeps its titles, dates and order.
-- [ ] `StoreMigrationTests/halfSealedRowsAreRefused`: a `CHECK` constraint rejects a row with only one of `key_id` and `seal_version`, in all three tables. It also rejects a text payload or title with a key ID, and a blob one without.
-- [ ] `StoreMigrationTests/wrongTypedPayloadIsQuarantined`: with constraints switched off, an event payload changed to an integer or to a blob that isn't UTF-8 reduces to one SPEC §6.6 row 1 diagnostic, and the other rows load.
+- [ ] `SealedRowShapeTests/halfSealedRowsAreRefused`: a `CHECK` constraint rejects a row with only one of `key_id` and `seal_version`, in all three tables. It also rejects a text payload or title with a key ID, and a blob one without. `wholeRowsAreAccepted` is its control: every well-formed row, sealed or plaintext, goes in.
+- [ ] `StoreMigrationTests/wrongTypedPayloadIsQuarantined`: with constraints switched off, an event payload changed to an integer or to a blob reduces to one SPEC §6.6 row 1 diagnostic, and the other rows load.
 - [ ] `xcrun swift test` exits 0 in LedgerKit, and its CI passes on the macOS and iOS jobs. No existing assertion is weakened.
 
 ## Out of scope

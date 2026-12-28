@@ -44,4 +44,4 @@ None.
 
 ## Open questions
 
-None blocks this slice. SPEC §9.1 doesn't name the error a caller sees when `createKey` throws. The checks need only that it throws; `keyUnavailable` is the suggested case, to confirm in review.
+None blocks this slice, but [ledgerkit-verified-on-current-sdk](ledgerkit-verified-on-current-sdk.md) comes first: `swift test` can't exit 0 on Xcode 27.3 until it lands. SPEC §9.1 doesn't name the error a caller sees when `createKey` throws. The checks need only that it throws; `keyUnavailable` is the suggested case, to confirm in review.

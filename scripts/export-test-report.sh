@@ -9,7 +9,9 @@
 #   summary.json, tests.json  results, durations and failure messages
 #   output-<n>.txt            what the test processes printed. summary.json can
 #                             leave out a test that timed out; this doesn't.
-# Without a bundle, such as after a build failure, it writes nothing.
+# Without a bundle, such as after a build failure, it writes nothing. A bundle
+# cut off mid-run can't be read: that part is skipped with a warning, so it
+# doesn't hide the other bundles.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -22,18 +24,26 @@ report=$2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+warn() { echo "warning: $1" >&2; }
+
 shopt -s nullglob
 for bundle in "$results"/*.xcresult; do
     name=$(basename "$bundle" .xcresult)
     out="$report/$name"
     mkdir -p "$out"
-    xcrun xcresulttool get test-results summary --path "$bundle" > "$out/summary.json"
-    xcrun xcresulttool get test-results tests --path "$bundle" > "$out/tests.json"
-    xcrun xcresulttool export diagnostics --path "$bundle" --output-path "$work/$name"
+    for part in summary tests; do
+        if ! xcrun xcresulttool get test-results "$part" --path "$bundle" > "$out/$part.json"; then
+            rm -f "$out/$part.json"
+            warn "$name: couldn't read the $part"
+        fi
+    done
+    mkdir -p "$work/$name"
+    xcrun xcresulttool export diagnostics --path "$bundle" --output-path "$work/$name" ||
+        warn "$name: couldn't export the test output"
     n=0
     while IFS= read -r file; do
         n=$((n + 1))
         cp "$file" "$out/output-$n.txt"
     done < <(find "$work/$name" -type f -name 'StandardOutputAndStandardError*.txt' | sort)
-    echo "Exported $name: summary, tests and $n output file(s)."
+    echo "Exported $name with $n output file(s)."
 done

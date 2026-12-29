@@ -55,4 +55,4 @@ Add a row to `Docs/specs/README.md` for each new spec, and keep its Status in st
 
 ## 6. Hand off
 
-Show the user the spec, then say what comes next. For a Ready spec, that's writing the failing tests from the acceptance checks; the user writes or reviews them, per PROCESS.md step 3. For a Draft, it's the list of what blocks Ready. Suggest a commit header like `docs: spec the replay-scripted-message slice`, with `Refs:` listing the spec's IDs. Commit only if the user asks.
+Show the user the spec, then say what comes next. For a Ready spec, that's writing the failing tests from the acceptance checks; the user writes or reviews them, per PROCESS.md step 3. If you write them, hand them over as that step's clause table, with every clause that has no test in plain sight. Don't ask "do these look right?". For a Draft, it's the list of what blocks Ready. Suggest a commit header like `docs: spec the replay-scripted-message slice`, with `Refs:` listing the spec's IDs. Commit only if the user asks.

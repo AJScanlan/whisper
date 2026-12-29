@@ -30,7 +30,13 @@ At 6–8 hours a week there are 2–3 focused sessions, so the unit of work is o
 
 1. **Spec the slice.** Half a page in `Docs/specs/<milestone>/<slice>.md`: behaviour, acceptance checks and eval impact. If you can’t write the check, the slice isn’t ready.
 2. **Record decisions.** Any slice that settles a design choice adds a D-id row to [DECISIONS.md](DECISIONS.md). If there were real alternatives, it also adds a short ADR in [`Docs/ADR/`](ADR/README.md) that cites the D-id.
-3. **Write the tests first.** Exhaustive `TestStore` tests for reducers, with dependencies stubbed through `swift-dependencies` and `ScriptedLanguageModel`. You write or review them.
+3. **Write the tests first.** Exhaustive `TestStore` tests for reducers, with dependencies stubbed through `swift-dependencies` and `ScriptedLanguageModel`. You write or review them. When an agent writes them, it hands them over as a table with a link to the diff:
+
+   | Contract clause | Test | Mistake it catches |
+   | --- | --- | --- |
+   | Each promise in the spec's behaviour and checks, and in any contract it cites, one per row | The test's name, or **none** | The smallest wrong implementation that fails the test, marked "tried" or "not tried" |
+
+   Your review is then one question: which clause is missing, or has no test? A mistake counts as tried only if the test failed on it, usually against a throwaway implementation. A clause with no test stays in the table with the reason. This is mutation testing by hand. In [a large observational study at Google](https://arxiv.org/abs/2103.07189) (tier 1), developers who were shown surviving mutants in review wrote more and better tests. The table itself is untested, so check at the M0 retro whether it found any gaps.
 4. **The agent implements** on a short-lived branch, against the slice spec, until the local gates pass.
 5. **Review.** You review every diff that touches Storage, LedgerKit, key handling, ModelDelivery, NetworkEgress or entitlements. Any change that weakens a test gets a human look. The read-only [`slice-reviewer`](../.claude/agents/slice-reviewer.md) agent checks every slice's diff against its spec and skips style. Its report never replaces your review. Run it when the local gates pass, before you mark the PR ready. It can't run git, so save the diff first, from the repo root:
 

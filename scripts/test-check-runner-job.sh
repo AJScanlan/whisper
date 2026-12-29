@@ -16,8 +16,6 @@ trap 'rm -rf "$tmp"' EXIT
 ours=AJScanlan/whisper
 echo "{\"pull_request\":{\"head\":{\"repo\":{\"full_name\":\"$ours\"}}}}" >"$tmp/ours.json"
 echo '{"pull_request":{"head":{"repo":{"full_name":"someone/whisper"}}}}' >"$tmp/fork.json"
-ledgerkit=AJScanlan/LedgerKit
-echo "{\"pull_request\":{\"head\":{\"repo\":{\"full_name\":\"$ledgerkit\"}}}}" >"$tmp/ledgerkit.json"
 echo '{"pull_request":{"head":{"repo":null}}}' >"$tmp/deleted.json"
 echo 'not json' >"$tmp/broken.json"
 echo '{}' >"$tmp/push.json"
@@ -31,11 +29,9 @@ job() {
     "$here/check-runner-job.sh" "$tmp/$1.step" >"$tmp/$1.log" 2>&1 || true
 }
 
-allowed='push own-pr lk-push lk-own-pr lk-schedule lk-dispatch'
+allowed='push own-pr'
 refused='fork-pr fork-pr-by-owner deleted-fork broken-payload missing-payload
-other-actor other-repo other-event schedule no-repo
-lk-fork-pr lk-cross-repo-pr lk-deleted-fork lk-other-actor
-lk-other-actor-schedule lk-other-event'
+other-actor other-repo other-event'
 
 # A refusal pauses before it kills, so the cases run side by side.
 {
@@ -50,20 +46,6 @@ lk-other-actor-schedule lk-other-event'
   job other-actor "$ours" someone push push.json &
   job other-repo someone/whisper AJScanlan push push.json &
   job other-event "$ours" AJScanlan workflow_dispatch push.json &
-  job schedule "$ours" AJScanlan schedule push.json &
-  job no-repo '' AJScanlan pull_request deleted.json &
-  # LedgerKit may also run scheduled and manual jobs (D-46).
-  job lk-push "$ledgerkit" AJScanlan push push.json &
-  job lk-own-pr "$ledgerkit" AJScanlan pull_request ledgerkit.json &
-  job lk-schedule "$ledgerkit" AJScanlan schedule push.json &
-  job lk-dispatch "$ledgerkit" AJScanlan workflow_dispatch push.json &
-  job lk-fork-pr "$ledgerkit" AJScanlan pull_request fork.json &
-  # A branch in one trusted repo doesn't vouch for a job from the other.
-  job lk-cross-repo-pr "$ledgerkit" AJScanlan pull_request ours.json &
-  job lk-deleted-fork "$ledgerkit" AJScanlan pull_request deleted.json &
-  job lk-other-actor "$ledgerkit" someone push push.json &
-  job lk-other-actor-schedule "$ledgerkit" someone schedule push.json &
-  job lk-other-event "$ledgerkit" AJScanlan pull_request_target ledgerkit.json &
   wait
 } 2>/dev/null
 

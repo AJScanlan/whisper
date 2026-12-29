@@ -62,14 +62,19 @@ jobs:
         timeout-minutes: 25
         run: caffeinate -i scripts/ci.sh simulator
       # ci.sh runs xcodebuild with -quiet, so the log names a failing test but
-      # not the assertion. The result bundle has both. Anyone signed in to
-      # GitHub can download it, so tests use synthetic conversations only.
-      - name: Keep the test results
+      # not the assertion. The report has both. Never upload the .xcresult
+      # itself: anyone signed in to GitHub can download it, and after a timeout
+      # it holds a snapshot of every process on the Mac.
+      - name: Export the test report
+        if: failure()
+        run: scripts/export-test-report.sh .build/xcode/Logs/Test .build/test-report
+      # Test output is public too, so tests use synthetic conversations only.
+      - name: Keep the test report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ github.run_attempt }}
-          path: .build/xcode/Logs/Test/*.xcresult
+          name: test-report-${{ github.run_attempt }}
+          path: .build/test-report
           # .build is a hidden folder, which the action skips by default.
           include-hidden-files: true
           # An allowlist or build failure stops before any test runs.

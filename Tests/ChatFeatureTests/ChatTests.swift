@@ -9,7 +9,15 @@ import Testing
 // Every TestStore here is exhaustive, so an action, state change or effect a
 // test doesn't assert fails it. Each test overrides only the ChatClient
 // endpoints it expects; calling any other fails the test.
-@Suite(.timeLimit(.minutes(1)))
+//
+// Serialized, because each TestStore turns on a process-wide main serial
+// executor and restores the old value when it is freed. In parallel, one test
+// finishing turns it off for the rest. TCA's own waits then run as
+// background-priority tasks, which a busy Mac can starve until the time limit,
+// and `store.timeout` doesn't bound them. Tests in other suites still run in
+// parallel with these, so a new suite that uses TestStore needs a shared
+// serialized parent with this one.
+@Suite(.serialized, .timeLimit(.minutes(1)))
 struct ChatTests {
 
     @Test func taskCreatesConversationAndMirrorsSnapshots() async {
